@@ -1,0 +1,455 @@
+{
+  "name": "manuel.software",
+  "version": 1,
+  "color": {
+    "themes": [
+      {
+        "id": "light",
+        "name": "Light"
+      },
+      {
+        "id": "dark",
+        "name": "Dark"
+      }
+    ],
+    "tokens": [
+      {
+        "name": "background",
+        "value": {
+          "light": "#f4f4f1",
+          "dark": "#0a0a0b"
+        },
+        "usage": "Page ground: paper in light, ink in dark. Every section sits on it, separated by `border` hairlines."
+      },
+      {
+        "name": "foreground",
+        "value": {
+          "light": "#0a0a0b",
+          "dark": "#f2f2f0"
+        },
+        "usage": "Headlines, body copy, active nav and active language on `background`, `card` and `muted` (≥17:1 in both themes). Also the logo box and glyphs."
+      },
+      {
+        "name": "card",
+        "value": {
+          "light": "#f4f4f1",
+          "dark": "#0a0a0b"
+        },
+        "usage": "Same as `background`: the system has no raised cards; structure comes from hairlines."
+      },
+      {
+        "name": "card-foreground",
+        "value": {
+          "light": "#0a0a0b",
+          "dark": "#f2f2f0"
+        },
+        "usage": "Text on `card`."
+      },
+      {
+        "name": "popover",
+        "value": {
+          "light": "#ffffff",
+          "dark": "#141417"
+        },
+        "usage": "Popovers, menus and the mobile nav sheet."
+      },
+      {
+        "name": "popover-foreground",
+        "value": {
+          "light": "#0a0a0b",
+          "dark": "#f2f2f0"
+        },
+        "usage": "Text on `popover`."
+      },
+      {
+        "name": "primary",
+        "value": {
+          "light": "#0a0a0b",
+          "dark": "#f2f2f0"
+        },
+        "usage": "Fill of the nav-bar \"Work with me\" button (foreground-filled)."
+      },
+      {
+        "name": "primary-foreground",
+        "value": {
+          "light": "#f4f4f1",
+          "dark": "#0a0a0b"
+        },
+        "usage": "Label on `primary` (≥17:1)."
+      },
+      {
+        "name": "secondary",
+        "value": {
+          "light": "#ebebe6",
+          "dark": "#141417"
+        },
+        "usage": "Quiet fills (shadcn secondary)."
+      },
+      {
+        "name": "secondary-foreground",
+        "value": {
+          "light": "#0a0a0b",
+          "dark": "#f2f2f0"
+        },
+        "usage": "Text on `secondary`."
+      },
+      {
+        "name": "muted",
+        "value": {
+          "light": "#ebebe6",
+          "dark": "#141417"
+        },
+        "usage": "Hover fill: work rows fill with it on hover."
+      },
+      {
+        "name": "muted-foreground",
+        "value": {
+          "light": "#55555e",
+          "dark": "#a1a1a8"
+        },
+        "usage": "Secondary text: nav links, row descriptions, service body, email, the path after `~/` in labels. On `background` and `muted` (≥6:1 in both themes)."
+      },
+      {
+        "name": "accent",
+        "value": {
+          "light": "#1d3fd8",
+          "dark": "#7b93ff"
+        },
+        "usage": "Azulejo cobalt, the only hue (a nod to Lisbon's tiles). Fill of the primary CTA and the logo's cursor; also usable as text and links on `background` (6.9:1 light, 7.0:1 dark). Never more than one cobalt-filled element per viewport. No tints, no gradients."
+      },
+      {
+        "name": "accent-foreground",
+        "value": {
+          "light": "#f4f4f1",
+          "dark": "#0a0a0b"
+        },
+        "usage": "Label on an `accent` fill: paper on cobalt in light (6.9:1), ink on light cobalt in dark (7.0:1)."
+      },
+      {
+        "name": "accent-text",
+        "value": {
+          "light": "{accent}",
+          "dark": "{accent}"
+        },
+        "usage": "Alias of `accent`, kept for code that reads it: the `~/` of path labels and inline accent text."
+      },
+      {
+        "name": "faint",
+        "value": {
+          "light": "#696970",
+          "dark": "#85858d"
+        },
+        "usage": "Meta text: categories, the inactive languages, footer, formula caption. On `background` and `muted` (4.9/4.6:1 light, 5.4/5.0:1 dark)."
+      },
+      {
+        "name": "destructive",
+        "value": {
+          "light": "#b42318",
+          "dark": "#f97066"
+        },
+        "usage": "Errors. 6.0:1 on light `background`, 7.1:1 on dark. Always pair with a word."
+      },
+      {
+        "name": "border",
+        "value": {
+          "light": "#dcdcd6",
+          "dark": "#222226"
+        },
+        "usage": "The 1px hairline: section separators, cell rules, row rules, the header's bottom rule. Decorative structure only (1.25:1); never a control border — that is `input`."
+      },
+      {
+        "name": "input",
+        "value": {
+          "light": "#8c8c93",
+          "dark": "#62626a"
+        },
+        "usage": "Input and textarea borders: 3.0:1 light, 3.3:1 dark, so controls are visible. Hairline rules stay on `border`."
+      },
+      {
+        "name": "ring",
+        "value": {
+          "light": "#0a0a0b",
+          "dark": "#f2f2f0"
+        },
+        "usage": "Focus ring: 2px solid, ≥17:1 on `background` in both themes."
+      },
+      {
+        "name": "grid-line",
+        "value": {
+          "light": "rgba(10,10,11,.12)",
+          "dark": "rgba(255,255,255,.14)"
+        },
+        "usage": "The φ grid drawn over the fractal in the hero, so the cuts stay visible on any part of the surface."
+      },
+      {
+        "name": "secondary-button-border",
+        "value": {
+          "light": "rgba(10,10,11,.25)",
+          "dark": "rgba(255,255,255,.3)"
+        },
+        "usage": "1px border of the secondary button (25% foreground light, 30% dark)."
+      },
+      {
+        "name": "secondary-button-fill",
+        "value": {
+          "light": "rgba(244,244,241,.6)",
+          "dark": "rgba(10,10,11,.55)"
+        },
+        "usage": "Translucent fill of the secondary button, so it reads over the fractal."
+      },
+      {
+        "name": "fractal-0",
+        "value": {
+          "light": "#f4f4f1",
+          "dark": "#0a0a0b"
+        },
+        "usage": "Burning Ship ramp, stop 1 (far escape)."
+      },
+      {
+        "name": "fractal-1",
+        "value": {
+          "light": "#ebebe6",
+          "dark": "#1e1e23"
+        },
+        "usage": "Burning Ship ramp, stop 2."
+      },
+      {
+        "name": "fractal-2",
+        "value": {
+          "light": "#a4a4ab",
+          "dark": "#5c5c66"
+        },
+        "usage": "Burning Ship ramp, stop 3."
+      },
+      {
+        "name": "fractal-3",
+        "value": {
+          "light": "#0a0a0b",
+          "dark": "#d6d6dc"
+        },
+        "usage": "Burning Ship ramp, stop 4 (near the set)."
+      },
+      {
+        "name": "fractal-inside",
+        "value": {
+          "light": "#0a0a0b",
+          "dark": "#3a3a40"
+        },
+        "usage": "Inside of the set: the ship itself. Ink on paper in light; graphite on ink in dark, so the ship stays visible."
+      }
+    ]
+  },
+  "type": {
+    "fonts": [],
+    "families": {
+      "sans": "\"Host Grotesk\", ui-sans-serif, system-ui, sans-serif",
+      "mono": "\"JetBrains Mono\", ui-monospace, monospace"
+    },
+    "groups": [
+      {
+        "name": "Display",
+        "family": "sans",
+        "styles": [
+          {
+            "name": "display",
+            "fontSize": "112px",
+            "lineHeight": 0.92,
+            "fontWeight": 600,
+            "letterSpacing": "-0.05em",
+            "sample": "Software, precisely made.",
+            "usage": "Hero H1. Fluid: clamp(48px, 7.4vw, 112px). Three lines max with deliberate breaks, ends with a full stop."
+          },
+          {
+            "name": "contact-display",
+            "fontSize": "96px",
+            "lineHeight": 0.92,
+            "fontWeight": 600,
+            "letterSpacing": "-0.05em",
+            "sample": "Have a system in mind?",
+            "usage": "Contact headline. Fluid: clamp(44px, 6vw, 96px)."
+          },
+          {
+            "name": "h2",
+            "fontSize": "52px",
+            "lineHeight": 0.98,
+            "fontWeight": 600,
+            "letterSpacing": "-0.04em",
+            "sample": "Systems that connect, and run themselves.",
+            "usage": "Section headings. Fluid: clamp(32px, 3.6vw, 52px); text-wrap: balance."
+          },
+          {
+            "name": "h3",
+            "fontSize": "24px",
+            "lineHeight": 1.2,
+            "fontWeight": 600,
+            "letterSpacing": "-0.02em",
+            "sample": "AI & automation",
+            "usage": "Service-row titles."
+          },
+          {
+            "name": "row-title",
+            "fontSize": "22px",
+            "lineHeight": 1.2,
+            "fontWeight": 600,
+            "letterSpacing": "-0.02em",
+            "sample": "fract-ol",
+            "usage": "Work-row project names."
+          },
+          {
+            "name": "wordmark",
+            "fontSize": "17px",
+            "fontWeight": 700,
+            "letterSpacing": "-0.02em",
+            "sample": "manuel.software",
+            "usage": "The wordmark beside the ~/> mark, always lowercase, one word, with the dot."
+          }
+        ]
+      },
+      {
+        "name": "Text",
+        "family": "sans",
+        "styles": [
+          {
+            "name": "lead",
+            "fontSize": "17px",
+            "fontWeight": 400,
+            "sample": "Software engineer, maker, designer.",
+            "usage": "Lead paragraph (text-lead)."
+          },
+          {
+            "name": "body",
+            "fontSize": "15px",
+            "lineHeight": 1.55,
+            "fontWeight": 400,
+            "sample": "Agents and workflows that take repetitive work off your team.",
+            "usage": "Body copy, service descriptions; `muted-foreground` on `background`."
+          },
+          {
+            "name": "body-sm",
+            "fontSize": "14px",
+            "fontWeight": 400,
+            "sample": "Real-time fractal explorer",
+            "usage": "Nav links and work-row descriptions."
+          },
+          {
+            "name": "button",
+            "fontSize": "15px",
+            "fontWeight": 600,
+            "sample": "Work with me →",
+            "usage": "Primary CTA label, the only label with an arrow: \"Work with me →\" (contact CTA: 16px). Secondary button: weight 500, no arrow."
+          },
+          {
+            "name": "button-nav",
+            "fontSize": "14px",
+            "fontWeight": 600,
+            "sample": "Work with me",
+            "usage": "The nav-bar button."
+          }
+        ]
+      },
+      {
+        "name": "Mono",
+        "family": "mono",
+        "styles": [
+          {
+            "name": "label",
+            "fontSize": "11px",
+            "lineHeight": 1.6,
+            "fontWeight": 400,
+            "letterSpacing": "0",
+            "sample": "~/services",
+            "usage": "Section labels as lowercase paths: `~/services`, `~/work`, `~/contact`. `~/` in `accent`, the path in `muted-foreground`."
+          },
+          {
+            "name": "meta-caps",
+            "fontSize": "11px",
+            "lineHeight": 1.6,
+            "fontWeight": 400,
+            "letterSpacing": "0.06em",
+            "sample": "GRAPHICS  ALGO  INFRA  WEB",
+            "usage": "Uppercase meta: work categories, the language switcher. `faint` on `background`."
+          },
+          {
+            "name": "mono-sm",
+            "fontSize": "12px",
+            "fontWeight": 400,
+            "sample": "hello@manuel.software",
+            "usage": "The email line under the contact CTA, dates."
+          },
+          {
+            "name": "caption",
+            "fontSize": "10px",
+            "lineHeight": 1.6,
+            "fontWeight": 400,
+            "sample": "BURNING SHIP  z → (|Re z| + i|Im z|)² + c",
+            "usage": "The formula caption in the hero's bottom-right cell."
+          }
+        ]
+      }
+    ]
+  },
+  "spacing": {
+    "note": "4px base. Only these steps are used.",
+    "tokens": [
+      {
+        "name": "space-2",
+        "value": "8px",
+        "usage": "Logo gap, language-switcher gap, nav button vertical padding."
+      },
+      {
+        "name": "space-3",
+        "value": "12px",
+        "usage": "Button vertical padding, hero CTA gap, section-intro label-to-heading gap."
+      },
+      {
+        "name": "space-4",
+        "value": "16px",
+        "usage": "Header vertical padding, row column gap, contact CTA gap."
+      },
+      {
+        "name": "space-5",
+        "value": "20px",
+        "usage": "Footer vertical padding, hero label-to-H1 gap, work header bottom padding."
+      },
+      {
+        "name": "space-6",
+        "value": "24px",
+        "usage": "Page padding and gutter, everywhere."
+      },
+      {
+        "name": "space-7",
+        "value": "28px",
+        "usage": "Service-row vertical padding; nav link gap."
+      },
+      {
+        "name": "space-12",
+        "value": "48px",
+        "usage": "Section vertical padding."
+      },
+      {
+        "name": "space-16",
+        "value": "64px",
+        "usage": "Contact section vertical padding; hero top padding at its widest."
+      }
+    ]
+  },
+  "radius": {
+    "tokens": [
+      {
+        "name": "radius-sm",
+        "value": "4px",
+        "usage": "Defined in the source scale; unused by the home page."
+      },
+      {
+        "name": "radius-md",
+        "value": "6px",
+        "usage": "THE radius: buttons and inputs only. Everything else is square."
+      },
+      {
+        "name": "radius-lg",
+        "value": "6px",
+        "usage": "Alias of radius-md, so shadcn components stay at 6px."
+      }
+    ]
+  }
+}

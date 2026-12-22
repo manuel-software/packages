@@ -1,0 +1,19 @@
+{
+  "$description": "Slide and chart tokens (Linear MAN-133, ADR tokens/0002). Not in the design system artifact yet; move them there when it gets a slides section.",
+  "canvas": { "width": 1920, "height": 1080, "margin": 128, "footerY": 892 },
+  "type": [
+    { "name": "display", "family": "sans", "fontSize": 120, "lineHeight": 0.92, "fontWeight": 600, "letterSpacing": "-0.05em" },
+    { "name": "h2", "family": "sans", "fontSize": 72, "lineHeight": 0.98, "fontWeight": 600, "letterSpacing": "-0.04em" },
+    { "name": "h3", "family": "sans", "fontSize": 40, "lineHeight": 1.2, "fontWeight": 600, "letterSpacing": "-0.02em" },
+    { "name": "body", "family": "sans", "fontSize": 28, "lineHeight": 1.45, "fontWeight": 400 },
+    { "name": "mono", "family": "mono", "fontSize": 24, "lineHeight": 1.5, "fontWeight": 400 },
+    { "name": "meta", "family": "mono", "fontSize": 24, "lineHeight": 1.5, "fontWeight": 400, "letterSpacing": "0.06em", "textTransform": "uppercase" }
+  ],
+  "minFontSize": 24,
+  "statement": { "background": "#0a0a0b", "foreground": "#f2f2f0", "accent": "#7b93ff", "rule": "#222226" },
+  "cover": { "imagery": "burning-ship", "side": "right", "widthRatio": 0.38 },
+  "chart": {
+    "light": { "series-1": "#1d3fd8", "series-2": "#0a0a0b", "series-3": "#8c8c93", "rest": "#a4a4ab", "grid": "#dcdcd6", "label": "#55555e" },
+    "dark": { "series-1": "#7b93ff", "series-2": "#f2f2f0", "series-3": "#85858d", "rest": "#3a3a40", "grid": "#222226", "label": "#a1a1a8" }
+  }
+}

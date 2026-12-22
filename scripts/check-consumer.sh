@@ -1,0 +1,19 @@
+#!/bin/sh
+# Pack every package and install it in a fresh project with npm, pnpm or bun.
+set -eu
+tool="$1"
+root="$(cd "$(dirname "$0")/.." && pwd)"
+work="$(mktemp -d)"
+for dir in "$root"/packages/*/; do
+  (cd "$dir" && npm pack --silent --ignore-scripts --pack-destination "$work" >/dev/null)
+done
+cd "$work"
+echo '{"name":"consumer","private":true,"type":"module"}' > package.json
+case "$tool" in
+  npm) npm install ./*.tgz ;;
+  pnpm) pnpm add ./*.tgz ;;
+  bun) bun add ./*.tgz ;;
+esac
+node -e 'import("@manuel-software/tokens").then((t) => { if (t.color.light.accent !== "#1d3fd8") process.exit(1); console.log("ok", process.argv[1]); })' "$tool"
+test -f node_modules/@manuel-software/tokens/dist/tokens.css
+test -f node_modules/@manuel-software/tokens/logos/wordmark-light.svg

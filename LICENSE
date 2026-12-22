@@ -19,3 +19,13 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+---
+
+Exceptions:
+
+- The manuel.software name and the logo files (packages/tokens/logos/*.svg)
+  are not covered by this licence. All rights reserved. You may use them
+  unchanged to refer to manuel.software.
+- The icons in packages/tokens/icons/ come from Lucide and stay under its
+  ISC licence (packages/tokens/icons/LICENSE-lucide).

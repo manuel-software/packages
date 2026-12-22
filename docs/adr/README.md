@@ -4,7 +4,7 @@ Nygard format, one folder per topic, numbered from 0001 inside each topic.
 
 | Date | ADR | Status |
 | --- | --- | --- |
-| 2026-12-22 | [One Bun workspaces monorepo for every shared package](repo/0001-bun-workspaces-monorepo.md) | Accepted |
+| 2026-12-20 | [One pnpm + Turborepo monorepo for every shared package](repo/0001-monorepo-pnpm-turborepo.md) | Accepted |
 | 2026-12-21 | [One scope for every shared package](repo/0002-package-scope.md) | Accepted |
 | 2026-12-22 | [Publish to public npm with trusted publishing](repo/0003-public-npm.md) | Accepted |
 | 2026-12-20 | [Tokens generated from the design system, tokens only](tokens/0001-generated-from-design-system.md) | Accepted |

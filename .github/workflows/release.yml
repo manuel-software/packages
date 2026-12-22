@@ -9,21 +9,23 @@ permissions:
   contents: read
   id-token: write # npm trusted publishing (OIDC) and provenance
 
+env:
+  TURBO_TELEMETRY_DISABLED: 1
+
 jobs:
   publish:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version-file: package.json
-      # npm 11.5.1+ does the OIDC exchange; Bun's publish does not, so npm publishes.
+      - uses: pnpm/action-setup@v4
+      # Node 24 ships npm 11, which does the OIDC exchange (needs 11.5.1+).
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
+          cache: pnpm
       - run: npm install -g npm@11
-      - run: bun install --frozen-lockfile && bun run test
+      - run: pnpm install --frozen-lockfile && pnpm run check
       - name: Publish
         run: |
           tag="${GITHUB_REF_NAME}"

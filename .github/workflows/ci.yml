@@ -13,32 +13,38 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  TURBO_TELEMETRY_DISABLED: 1
+
 jobs:
-  test:
+  check:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      # https://github.com/oven-sh/setup-bun (reads packageManager from package.json)
-      - uses: oven-sh/setup-bun@v2
+      # https://github.com/pnpm/action-setup (version from package.json packageManager)
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
         with:
-          bun-version-file: package.json
-      - run: bun install --frozen-lockfile
-      - run: bun run test
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run check
 
   # Consumers keep their own tools: every package must install with npm, pnpm and Bun.
   consumers:
-    needs: test
+    needs: check
     runs-on: ubuntu-24.04
     strategy:
       matrix:
         tool: [npm, pnpm, bun]
     steps:
       - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version-file: package.json
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
-      - run: bun install --frozen-lockfile && bun run build
+          node-version-file: .nvmrc
+          cache: pnpm
+      - uses: oven-sh/setup-bun@v2
+        if: matrix.tool == 'bun'
+      - run: pnpm install --frozen-lockfile && pnpm run build
       - run: scripts/check-consumer.sh ${{ matrix.tool }}

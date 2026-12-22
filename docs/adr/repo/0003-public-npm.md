@@ -6,7 +6,7 @@ Accepted, 2026-12-22. Supersedes the 2026-12-20 draft "Publish to GitHub Package
 
 ## Context
 
-GitHub Packages' npm registry needs a token to install, even for public packages. Every consumer (public repos, their CI, Vercel builds) would need an `.npmrc` line and a classic token with `read:packages`. npm trusted publishing (OIDC from GitHub Actions) publishes with no stored token, but only to a package that already exists. Bun's `publish` does not do the OIDC exchange.
+GitHub Packages' npm registry needs a token to install, even for public packages. Every consumer (public repos, their CI, Vercel builds) would need an `.npmrc` line and a classic token with `read:packages`. npm trusted publishing (OIDC from GitHub Actions) publishes with no stored token, but only to a package that already exists. The npm CLI 11.5.1+ does the OIDC exchange.
 
 ## Decision
 

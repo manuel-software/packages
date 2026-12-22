@@ -1,11 +1,11 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
 import { chart, color, icons, radius, slide, spacing, tokens } from "../dist/index.js";
 import preset from "../dist/tailwind-preset.cjs";
 
-const root = join(import.meta.dir, "..");
+const root = join(import.meta.dirname, "..");
 const file = (path: string) => readFileSync(join(root, path), "utf8");
 const ds = JSON.parse(file("src/design-system.json"));
 

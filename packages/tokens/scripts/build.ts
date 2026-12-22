@@ -1,9 +1,9 @@
 // Generates dist/ from src/design-system.json (the design system's tokens.json, unchanged)
-// and src/slides.json. Never edit dist/ by hand: change the sources and run `bun run build`.
+// and src/slides.json. Never edit dist/ by hand: change the sources and run `pnpm run build`.
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-const root = join(import.meta.dir, "..");
+const root = join(import.meta.dirname, "..");
 const dist = join(root, "dist");
 const read = (path: string) => JSON.parse(readFileSync(join(root, path), "utf8"));
 

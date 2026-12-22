@@ -8,18 +8,18 @@ Shared packages for manuel.software projects, published to npm under the `@manue
 
 ## Work on it
 
-Needs [Bun](https://bun.sh) (version in `package.json` `packageManager`).
+Needs Node 22.18+ and pnpm (version in `package.json` `packageManager`; `corepack enable` picks it up).
 
 ```sh
-bun install
-bun run test      # build every package, then bun test
+pnpm install
+pnpm run check                  # Turborepo: build, typecheck, test (Vitest) every package
 scripts/check-consumer.sh npm   # pack and install like a consumer (npm, pnpm or bun)
 ```
 
 ## Add a package
 
 1. `packages/<name>/` with a `package.json` named `@manuel-software/<name>`, `"version": "0.1.0"`, `"license": "MIT"`, `publishConfig.access: "public"`, and `build` and `prepack` scripts.
-2. Tests in `packages/<name>/test/*.test.ts` (`bun test`).
+2. `build`, `typecheck` and `test` scripts (Vitest, tests in `packages/<name>/test/`); Turborepo picks them up.
 3. A row in the table above, and an ADR in `docs/adr/` if it is a new kind of package.
 
 ## Release

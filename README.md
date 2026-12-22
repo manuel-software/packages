@@ -32,4 +32,4 @@ Bump the package version on `main`, then push a tag `<name>-v<version>` (for exa
 
 ## Licence
 
-MIT.
+MIT for the code and tokens. The manuel.software name and logo files are not covered: all rights reserved. Lucide icons stay ISC. See [LICENSE](LICENSE).

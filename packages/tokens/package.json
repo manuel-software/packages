@@ -2,7 +2,7 @@
   "name": "@manuel-software/tokens",
   "version": "0.1.0",
   "description": "Design tokens for the manuel.software look: colours, type, spacing, radius, slide and chart tokens, logos and line icons.",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "repository": {
     "type": "git",
@@ -17,7 +17,8 @@
     "dist",
     "logos",
     "icons",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

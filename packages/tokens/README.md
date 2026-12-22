@@ -43,6 +43,8 @@ Fonts: Host Grotesk and JetBrains Mono. `font.googleFontsUrl` loads both; `--ms-
 
 Never retype `~/>` as text: use the SVG.
 
+The name and logo files are not under the MIT licence: all rights reserved; use them unchanged to refer to manuel.software. See [LICENSE](LICENSE).
+
 ## Icons
 
 20 thin line icons (Lucide, ISC licence, stroke 1.5): `@manuel-software/tokens/icons/<name>.svg` uses `currentColor`; `icons/light/<name>.svg` and `icons/dark/<name>.svg` are stroked in the accent for `<img>` in decks and docs. `icons.<name>` is the inline SVG string.

@@ -1,0 +1,34 @@
+{
+  "name": "@manuel-software/tokens",
+  "version": "0.1.0",
+  "description": "Design tokens for the manuel.software look: colours, type, spacing, radius, slide and chart tokens, logos and line icons.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/manuel-software/packages.git",
+    "directory": "packages/tokens"
+  },
+  "homepage": "https://github.com/manuel-software/packages/tree/main/packages/tokens#readme",
+  "sideEffects": ["*.css"],
+  "files": ["dist", "logos", "icons", "README.md"],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./tokens.css": "./dist/tokens.css",
+    "./tailwind.css": "./dist/tailwind.css",
+    "./tailwind-preset": { "types": "./dist/tailwind-preset.d.cts", "default": "./dist/tailwind-preset.cjs" },
+    "./tokens.json": "./dist/tokens.json",
+    "./logos/*": "./logos/*",
+    "./icons/*": "./icons/*",
+    "./icons/light/*": "./dist/icons/light/*",
+    "./icons/dark/*": "./dist/icons/dark/*",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "bun scripts/build.ts",
+    "prepack": "bun scripts/build.ts"
+  },
+  "publishConfig": { "access": "public", "provenance": true }
+}

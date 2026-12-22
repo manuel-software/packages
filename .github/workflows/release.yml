@@ -1,0 +1,33 @@
+name: release
+
+# Tag <package>-v<version> on main (for example tokens-v0.1.0) to publish that package to npm.
+on:
+  push:
+    tags: ["*-v*"]
+
+permissions:
+  contents: read
+  id-token: write # npm trusted publishing (OIDC) and provenance
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      # npm 11.5.1+ does the OIDC exchange; Bun's publish does not, so npm publishes.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - run: npm install -g npm@11
+      - run: bun install --frozen-lockfile && bun run test
+      - name: Publish
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          pkg="${tag%-v*}"; version="${tag##*-v}"
+          cd "packages/${pkg}"
+          test "$(node -p 'require("./package.json").version')" = "${version}"
+          npm publish --access public

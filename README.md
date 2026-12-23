@@ -24,7 +24,7 @@ scripts/check-consumer.sh npm   # pack and install like a consumer (npm, pnpm or
 
 ## Release
 
-Bump the package version on `main`, then push a tag `<name>-v<version>` (for example `tokens-v0.1.0`). The release workflow tests and runs `npm publish` with npm trusted publishing: no token.
+Bump the package version on `main`, then push a tag `<name>-v<version>` (for example `tokens-v0.1.1`). The release workflow tests and runs `npm stage publish` with npm trusted publishing: no token. The version stays hidden until a maintainer approves it with 2FA: `npm stage list @manuel-software/<name>`, then `npm stage approve <id>` (or on npmjs.com).
 
 ## Decisions
 

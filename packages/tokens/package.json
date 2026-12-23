@@ -1,6 +1,6 @@
 {
   "name": "@manuel-software/tokens",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Design tokens for the manuel.software look: colours, type, spacing, radius, slide and chart tokens, logos and line icons.",
   "license": "SEE LICENSE IN LICENSE",
   "type": "module",
@@ -9,6 +9,12 @@
     "url": "git+https://github.com/manuel-software/packages.git",
     "directory": "packages/tokens"
   },
+  "keywords": [
+    "design-tokens",
+    "css-variables",
+    "tailwind",
+    "shadcn"
+  ],
   "homepage": "https://github.com/manuel-software/packages/tree/main/packages/tokens#readme",
   "sideEffects": [
     "*.css"
@@ -18,6 +24,7 @@
     "logos",
     "icons",
     "README.md",
+    "CHANGELOG.md",
     "LICENSE"
   ],
   "main": "./dist/index.js",

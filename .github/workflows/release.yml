@@ -1,13 +1,15 @@
 name: release
 
-# Tag <package>-v<version> on main (for example tokens-v0.1.0) to publish that package to npm.
+# Tag <package>-v<version> on main (for example tokens-v0.1.1) to stage that package on npm.
+# The trusted publisher only allows `npm stage publish`: a maintainer then approves the
+# staged version with 2FA (`npm stage list <pkg>`, `npm stage approve <id>`, or on npmjs.com).
 on:
   push:
     tags: ["*-v*"]
 
 permissions:
   contents: read
-  id-token: write # npm trusted publishing (OIDC) and provenance
+  id-token: write # npm trusted publishing (OIDC)
 
 env:
   TURBO_TELEMETRY_DISABLED: 1
@@ -18,7 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
-      # Node 24 ships npm 11, which does the OIDC exchange (needs 11.5.1+).
+      # Staged publishing with OIDC needs a recent npm 11.
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -26,10 +28,10 @@ jobs:
           cache: pnpm
       - run: npm install -g npm@11
       - run: pnpm install --frozen-lockfile && pnpm run check
-      - name: Publish
+      - name: Stage
         run: |
           tag="${GITHUB_REF_NAME}"
           pkg="${tag%-v*}"; version="${tag##*-v}"
           cd "packages/${pkg}"
           test "$(node -p 'require("./package.json").version')" = "${version}"
-          npm publish --access public
+          npm stage publish --access public

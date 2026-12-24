@@ -7,6 +7,7 @@ Nygard format, one folder per topic, numbered from 0001 inside each topic.
 | 2026-12-20 | [One pnpm + Turborepo monorepo for every shared package](repo/0001-monorepo-pnpm-turborepo.md) | Accepted |
 | 2026-12-21 | [One scope for every shared package](repo/0002-package-scope.md) | Accepted |
 | 2026-12-22 | [Publish to public npm with trusted publishing](repo/0003-public-npm.md) | Accepted |
+| 2026-12-24 | [Copy-in templates live beside the packages](repo/0004-copy-templates-beside-packages.md) | Accepted |
 | 2026-12-20 | [Tokens generated from the design system, tokens only](tokens/0001-generated-from-design-system.md) | Accepted |
 | 2026-12-20 | [A separate type scale and tokens for slides](tokens/0002-slide-scale-and-dark-slides.md) | Accepted |
 | 2026-12-20 | [A minimal line-icon set for explainers, not the site](design/0001-minimal-line-icons.md) | Accepted |

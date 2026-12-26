@@ -17,3 +17,5 @@ esac
 node -e 'import("@manuel-software/tokens").then((t) => { if (t.color.light.accent !== "#1d3fd8") process.exit(1); console.log("ok", process.argv[1]); })' "$tool"
 test -f node_modules/@manuel-software/tokens/dist/tokens.css
 test -f node_modules/@manuel-software/tokens/logos/wordmark-light.svg
+node -e 'import("@manuel-software/capture").then((c) => { if (typeof c.capture !== "function" || c.cameraSupport().live) process.exit(1); console.log("ok capture"); })'
+test -f node_modules/@manuel-software/capture/dist/index.d.ts

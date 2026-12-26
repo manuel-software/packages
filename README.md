@@ -5,6 +5,7 @@ Shared packages for manuel.software projects, published to npm under the `@manue
 | Package | What |
 | --- | --- |
 | [`@manuel-software/tokens`](packages/tokens) | Design tokens: colours, type, spacing, radius, slides, charts, logos, icons |
+| [`@manuel-software/capture`](packages/capture) | Camera for web apps: take a photo or record a short clip |
 
 | Template | What |
 | --- | --- |

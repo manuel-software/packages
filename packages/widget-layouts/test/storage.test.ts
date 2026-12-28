@@ -2,15 +2,22 @@ import { describe, expect, it } from "vitest";
 import {
   BoardFormatError,
   boardFromTemplate,
+  httpCollection,
+  localStorageCollection,
+  memoryCollection,
+  parseTemplate,
+  parseWidgetTemplate,
   ConflictError,
   httpStorage,
   localStorageAdapter,
   memoryStorage,
   parseBoard,
   type BoardStorage,
+  type Collection,
+  type WidgetTemplate,
   type StringStore,
 } from "../src/index.js";
-import { createBoardHandler } from "../src/server.js";
+import { chainHandlers, createBoardHandler, createCollectionHandler } from "../src/server.js";
 import { counterIds, fixedNow, registry, trading } from "./fixtures.js";
 
 class MapStore implements StringStore {
@@ -146,5 +153,57 @@ describe("parseBoard", () => {
     expect(migrated.name).toBe("Trading");
     expect(() => parseBoard({ ...board(), schemaVersion: 99 })).toThrow(BoardFormatError);
     expect(() => parseBoard({ ...board(), layouts: { lg: [{ i: "id1", x: "0" }] } })).toThrow(/whole-number x/);
+  });
+});
+
+describe("collections", () => {
+  const widgetTemplate: WidgetTemplate = { id: "t1", type: "chart", name: "Fast", config: { interval: "1s" }, updatedAt: "2026-12-28T12:00:00.000Z" };
+
+  async function roundTrip(collection: Collection<WidgetTemplate>) {
+    expect(await collection.get("t1")).toBeNull();
+    await collection.put(widgetTemplate);
+    expect(await collection.list()).toEqual([widgetTemplate]);
+    expect(await collection.get("t1")).toEqual(widgetTemplate);
+    await collection.remove("t1");
+    expect(await collection.list()).toEqual([]);
+  }
+
+  it("work in memory, localStorage and over HTTP", async () => {
+    await roundTrip(memoryCollection<WidgetTemplate>());
+    await roundTrip(localStorageCollection({ name: "widget-templates", parse: parseWidgetTemplate, store: new MapStore() }));
+    const handler = chainHandlers(
+      createBoardHandler({ storage: memoryStorage(), basePath: "/api" }),
+      createCollectionHandler({ path: "widget-templates", basePath: "/api", collection: memoryCollection(), parse: parseWidgetTemplate }),
+    );
+    await roundTrip(
+      httpCollection({ baseUrl: "https://x.test/api", path: "widget-templates", parse: parseWidgetTemplate, fetch: (i, init) => handler(new Request(i, init)) }),
+    );
+  });
+
+  it("refuse items that do not parse", async () => {
+    const handler = createCollectionHandler({ path: "templates", collection: memoryCollection(), parse: parseTemplate });
+    const put = (body: unknown) => handler(new Request("https://x.test/templates/a", { method: "PUT", body: JSON.stringify(body) }));
+    expect((await put({ id: "a", name: "A", widgets: [], layouts: { lg: [{ key: "k", x: "1" }] } })).status).toBe(400);
+    expect((await put({ id: "a", name: "A", widgets: [{ key: "k", type: "chart" }], layouts: { lg: [{ key: "k", x: 0, y: 0, w: 2, h: 2 }] } })).status).toBe(200);
+    expect(parseTemplate(trading)).toEqual(trading);
+  });
+});
+
+describe("watching localStorage", () => {
+  it("passes on other tabs' saves of the same board", async () => {
+    type Listener = (event: { key: string | null; newValue: string | null }) => void;
+    const listeners = new Set<Listener>();
+    const events = { addEventListener: (_: "storage", l: Listener) => listeners.add(l), removeEventListener: (_: "storage", l: Listener) => listeners.delete(l) };
+    const storage = localStorageAdapter({ store: new MapStore(), events });
+    const seen: (string | null)[] = [];
+    const stop = storage.watch!("desk", (board) => seen.push(board?.name ?? null));
+    const send = (key: string, value: string | null) => listeners.forEach((l) => l({ key, newValue: value }));
+    send("widget-layouts:board:desk", JSON.stringify({ ...board(), name: "Other tab" }));
+    send("widget-layouts:board:else", JSON.stringify(board()));
+    send("widget-layouts:board:desk", "{broken");
+    send("widget-layouts:board:desk", null);
+    stop();
+    expect(listeners.size).toBe(0);
+    expect(seen).toEqual(["Other tab", null]);
   });
 });

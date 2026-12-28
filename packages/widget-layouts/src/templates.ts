@@ -9,6 +9,9 @@ export interface TemplateWidget {
   type: string;
   title?: string;
   config?: WidgetConfig;
+  /** Keeps a widget-template link through the board template. */
+  templateId?: string;
+  autoApply?: boolean;
 }
 
 export type TemplatePlacement = Omit<LayoutItem, "i"> & { key: string };
@@ -27,7 +30,7 @@ export interface Template {
 export function boardFromTemplate(
   template: Template,
   registry: WidgetRegistry,
-  options: BoardOptions & { id?: string; name?: string } = {},
+  options: BoardOptions & { id?: string; name?: string; autoApply?: boolean } = {},
 ): Board {
   const breakpoints = options.breakpoints ?? defaultBreakpoints;
   const newId = options.newId ?? defaultNewId;
@@ -43,6 +46,8 @@ export function boardFromTemplate(
       type: entry.type,
       config: registry.config(entry.type, entry.config),
       ...(entry.title ? { title: entry.title } : {}),
+      ...(entry.templateId ? { templateId: entry.templateId } : {}),
+      ...(entry.templateId && entry.autoApply ? { autoApply: true } : {}),
     };
   }
 
@@ -71,6 +76,7 @@ export function boardFromTemplate(
     id: options.id ?? newId(),
     name: options.name ?? template.name,
     templateId: template.id,
+    ...(options.autoApply ? { autoApply: true } : {}),
     widgets,
     layouts,
     revision: 0,
@@ -78,14 +84,19 @@ export function boardFromTemplate(
   };
 }
 
-/** Put a board back the way its template had it, keeping its id, name and revision. */
+/** Put a board back the way its template had it (or sync a linked one), keeping its id, name, revision and `autoApply`. */
 export function resetToTemplate(
   board: Board,
   template: Template,
   registry: WidgetRegistry,
   options: BoardOptions = {},
 ): Board {
-  const fresh = boardFromTemplate(template, registry, { ...options, id: board.id, name: board.name });
+  const fresh = boardFromTemplate(template, registry, {
+    ...options,
+    id: board.id,
+    name: board.name,
+    autoApply: board.autoApply === true,
+  });
   return { ...fresh, revision: board.revision };
 }
 
@@ -102,6 +113,8 @@ export function templateFromBoard(
     type: widget.type,
     config: structuredClone(widget.config),
     ...(widget.title ? { title: widget.title } : {}),
+    ...(widget.templateId ? { templateId: widget.templateId } : {}),
+    ...(widget.autoApply ? { autoApply: true } : {}),
   }));
   const layouts: Template["layouts"] = {};
   for (const name of breakpointOrder(breakpoints)) {

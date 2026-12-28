@@ -13,5 +13,6 @@ Nygard format, one folder per topic, numbered from 0001 inside each topic.
 | 2026-12-20 | [Tokens generated from the design system, tokens only](tokens/0001-generated-from-design-system.md) | Accepted |
 | 2026-12-20 | [A separate type scale and tokens for slides](tokens/0002-slide-scale-and-dark-slides.md) | Accepted |
 | 2026-12-28 | [Widget layouts as a framework-free model with swappable storage](layouts/0001-framework-free-model-swappable-storage.md) | Accepted |
+| 2026-12-28 | [Linked templates, template collections and live updates](layouts/0002-linked-templates-and-live-updates.md) | Accepted |
 | 2026-12-20 | [A minimal line-icon set for explainers, not the site](design/0001-minimal-line-icons.md) | Accepted |
 | 2026-12-28 | [Status colours, code colours, a categorical palette and a demo stylesheet](design/0002-design-review-additions.md) | Accepted |

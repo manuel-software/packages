@@ -23,6 +23,8 @@ export interface WidgetDefinition<C extends WidgetConfig = WidgetConfig> {
   parse?: (config: C) => C;
   /** At most this many on one board. */
   limit?: number;
+  /** False hides widget templates for this kind of widget. Defaults to true. */
+  supportsTemplates?: boolean;
 }
 
 export class UnknownWidgetError extends Error {

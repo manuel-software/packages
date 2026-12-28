@@ -1,6 +1,7 @@
 // Adapters for GitHub (and GitHub Enterprise), GitLab (and self-managed) and
 // Forgejo / Gitea. Each turns the host's REST API into one RepoState. All calls
-// run in the browser, so a token only ever goes to its own host.
+// run in the browser, so a token only ever goes to its own host, except in
+// server mode, where github.com calls go through this site's proxy (no token here).
 import type { Change, Ci, Deploy, Provider, Repo, RepoState, Review } from "./types";
 
 export class HttpError extends Error {
@@ -67,8 +68,17 @@ function getter(provider: Provider, token?: string): Get {
   };
 }
 
+/**
+ * Server mode: when the board runs with its server functions, github.com calls
+ * go through this page's /api/github proxy, which adds the server's token.
+ * Empty in the static build (tokens in the browser).
+ */
+export const server = { github: "" };
+export const viaServer = (provider: Provider, origin: string) => !!server.github && provider === "github" && origin === "https://github.com";
+
 /** API root for a web origin. */
 export function apiBase(provider: Provider, origin: string): string {
+  if (viaServer(provider, origin)) return server.github;
   if (provider === "github") return origin === "https://github.com" ? "https://api.github.com" : `${origin}/api/v3`;
   if (provider === "gitlab") return `${origin}/api/v4`;
   return `${origin}/api/v1`;
@@ -290,14 +300,17 @@ async function forgejo(repo: Repo, get: Get): Promise<RepoState> {
 const adapters = { gitlab, forgejo } as const;
 
 export function loadRepo(repo: Repo, token?: string): Promise<RepoState> {
+  const proxied = viaServer(repo.provider, repo.origin);
+  if (proxied) token = undefined;
   const until = limitedUntil.get(limitKey(apiOrigin(repo), token));
   if (until && until > Date.now()) {
     const err = new HttpError(429, "rate limit");
     err.resetAt = until;
     return Promise.reject(err);
   }
+  // Through the server proxy the token lives on the server: never send one, never run "lite".
   const get = getter(repo.provider, token);
-  return repo.provider === "github" ? github(repo, get, !token) : adapters[repo.provider](repo, get);
+  return repo.provider === "github" ? github(repo, get, proxied ? false : !token) : adapters[repo.provider](repo, get);
 }
 
 export const apiOrigin = (repo: Pick<Repo, "provider" | "origin">) => new URL(apiBase(repo.provider, repo.origin)).origin;
@@ -311,7 +324,7 @@ export interface Who {
 
 export async function whoami(provider: Provider, origin: string, token: string): Promise<Who> {
   const base = apiBase(provider, origin);
-  const get = getter(provider, token);
+  const get = getter(provider, viaServer(provider, origin) ? undefined : token);
   try {
     const user = await get<{ login?: string; username?: string }>(`${base}/user`);
     const who: Who = { login: user.login ?? user.username };

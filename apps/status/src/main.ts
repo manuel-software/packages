@@ -1,13 +1,26 @@
-// Demo sites board: every hosted docs/demo site with the version it serves,
-// the default branch's CI, the Pages deploy and the open pull/merge requests,
-// for repos on GitHub, GitLab and Forgejo/Gitea (public, private, self-hosted).
-import { apiOrigin, detectProvider, HttpError, limitKey, loadRepo, parseRepoUrl, quota, summarize, whoami, type Who } from "./providers";
+// Status board: every site with the version it serves, the default branch's
+// CI, the last deploy and the open pull/merge requests, for repos on GitHub,
+// GitLab and Forgejo/Gitea (public, private, self-hosted), plus the services.
+// With its server functions (api/), the repo list and the GitHub token come
+// from the server; without them (static build) from the build and the browser.
+import { apiOrigin, detectProvider, HttpError, limitKey, loadRepo, parseRepoUrl, quota, server, summarize, viaServer, whoami, type Who } from "./providers";
 import { makeRepo, siteUrl, store } from "./store";
 import type { Change, Ci, Live, Provider, Repo, Result, Stamp } from "./types";
-import { renderUpdates } from "./updates";
+import { renderUpdates, UPDATES } from "./updates";
 
 declare const __SEEDS__: Omit<Repo, "id">[];
-const SEEDS: Repo[] = __SEEDS__.map((s) => makeRepo({ ...s, seeded: true }));
+let SEEDS: Repo[] = __SEEDS__.map((s) => makeRepo({ ...s, seeded: true }));
+
+/** A service from the private sites file and its last health check. */
+interface Health {
+  name: string;
+  url: string;
+  up: boolean;
+  status: number;
+  ms: number;
+}
+let services: Health[] = [];
+let serverMode = false;
 const REFRESH_MS = 120_000;
 
 const $ = <T extends HTMLElement = HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector(sel) as T;
@@ -55,8 +68,8 @@ async function checkTokens() {
   auth.clear();
   await Promise.all(
     hosts()
-      .filter((h) => tokens[h])
-      .map(async (h) => auth.set(h, await whoami(providerOf(h), h, tokens[h]))),
+      .filter((h) => tokens[h] || viaServer(providerOf(h), h))
+      .map(async (h) => auth.set(h, await whoami(providerOf(h), h, tokens[h] ?? ""))),
   );
   renderSummary();
   if ($<HTMLDialogElement>("#settings").open) renderTokens();
@@ -64,7 +77,7 @@ async function checkTokens() {
 
 /** Quota for a host as the board uses it now: with its token if it has one. */
 function quotaFor(origin: string) {
-  const token = store.tokens()[origin];
+  const token = viaServer(providerOf(origin), origin) ? undefined : store.tokens()[origin];
   const key = limitKey(apiOrigin({ provider: providerOf(origin), origin }), token);
   return quota.get(key) ?? auth.get(origin)?.quota;
 }
@@ -73,6 +86,11 @@ function authText(origin: string): { tone: string; text: string } {
   const token = store.tokens()[origin];
   const q = quotaFor(origin);
   const left = q ? ` · ${num(q.remaining)}/${num(q.limit)} left` : "";
+  if (viaServer(providerOf(origin), origin)) {
+    const who = auth.get(origin);
+    if (who?.error?.startsWith("token rejected")) return { tone: "bad", text: `${hostLabel(origin)}: server ${who.error}` };
+    return { tone: "ok", text: `${hostLabel(origin)}: server token${who?.login ? ` of ${who.login}` : ""}${left}` };
+  }
   if (!token) return { tone: "muted", text: `${hostLabel(origin)}: no token${left}` };
   const who = auth.get(origin);
   if (!who) return { tone: "muted", text: `${hostLabel(origin)}: checking token…` };
@@ -117,7 +135,40 @@ async function refresh(repo: Repo) {
   renderSummary();
 }
 
+/* ---------------------------------- services ---------------------------------- */
+
+async function refreshServices() {
+  if (!serverMode) return;
+  try {
+    const res = await fetch("api/health", { cache: "no-store" });
+    if (res.ok) services = ((await res.json()) as { services: Health[] }).services ?? [];
+  } catch {
+    /* keep the last answer */
+  }
+  renderServices();
+}
+
+function renderServices() {
+  const box = $("#services");
+  box.hidden = !services.length;
+  if (!services.length) return;
+  const down = services.filter((s) => !s.up).length;
+  $("#services-count").textContent = down ? `${down} down` : "all up";
+  $("#services-count").className = down ? "tone-bad" : "tone-ok";
+  $("#service-list").innerHTML = services
+    .map(
+      (s) => `<li class="service">
+        ${dot(s.up ? "success" : "failure")}
+        <a href="${esc(safeUrl(s.url))}" target="_blank" rel="noopener">${esc(s.name)}</a>
+        <span class="mono ${s.up ? "tone-ok" : "tone-bad"}">${s.up ? "up" : "down"}</span>
+        <span class="mono faint">${s.status ? `${s.status} · ${num(s.ms)} ms` : "no answer"}</span>
+      </li>`,
+    )
+    .join("");
+}
+
 async function refreshAll() {
+  void refreshServices();
   const queue = [...store.repos(SEEDS)];
   const worker = async () => {
     for (let r = queue.shift(); r; r = queue.shift()) await refresh(r);
@@ -550,8 +601,10 @@ function init() {
   }
 
   // Views: #updates (or a #u-<id> entry link) shows the feed, anything else the status board.
+  // No updates file in this build: no tabs at all.
+  if (!UPDATES.length) $(".tabs").hidden = true;
   const route = () => {
-    const updates = location.hash === "#updates" || location.hash.startsWith("#u-");
+    const updates = !!UPDATES.length && (location.hash === "#updates" || location.hash.startsWith("#u-"));
     $("#view-status").hidden = updates;
     $("#summary").hidden = updates;
     $("#view-updates").hidden = !updates;
@@ -577,4 +630,23 @@ function init() {
   });
 }
 
-init();
+/** Server mode when this page's api/ answers: repos from discovery + the private sites file, GitHub through the proxy. */
+async function boot() {
+  try {
+    const res = await fetch("api/sites", { cache: "no-store" });
+    if (res.ok) {
+      const cfg = (await res.json()) as { sites: { repo: string; name?: string; demo?: string; docs?: string }[] };
+      serverMode = true;
+      server.github = new URL("api/github", location.href).href;
+      SEEDS = cfg.sites.map((s) =>
+        makeRepo({ provider: "github", origin: "https://github.com", path: s.repo, name: s.name, demoUrl: s.demo ?? s.docs, docsUrl: s.docs, seeded: true }),
+      );
+      document.documentElement.dataset.mode = "server";
+    }
+  } catch {
+    /* static build: keep the built-in repos */
+  }
+  init();
+}
+
+void boot();

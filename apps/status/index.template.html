@@ -209,6 +209,13 @@
   .backlog-repo ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 14px; }
   .backlog-repo .from { color: var(--faint); font-size: 12px; margin-left: 6px; }
   @media (max-width: 760px) { .update { grid-template-columns: 1fr; padding: 18px 0; } .update .when { display: flex; gap: 12px; } .rollup .feed { margin-left: 0; } }
+  .services { padding: 12px 0 16px; border-bottom: 1px solid var(--border); }
+  .services h2 { margin: 0 0 8px; font-size: 13px; font-weight: 500; }
+  .services h2 span { margin-left: 8px; font-family: var(--mono); font-weight: 400; }
+  .services ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+  .service { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 14px; }
+  .service a { font-weight: 500; }
+  .service .mono { font-size: 12px; }
   footer { padding: 24px 0 0; color: var(--faint); font-size: 13px; display: flex; flex-wrap: wrap; gap: 6px 16px; }
 </style>
 </head>
@@ -235,6 +242,10 @@
     </div>
     <nav class="tabs" aria-label="Views"><a href="#status" id="tab-status" aria-current="page">Status</a><a href="#updates" id="tab-updates">Updates</a></nav>
     <div id="view-status">
+    <section id="services" class="services" aria-labelledby="services-title" hidden>
+      <h2 id="services-title" class="label">Services <span id="services-count"></span></h2>
+      <ul id="service-list"></ul>
+    </section>
     <div id="limit" class="limit" role="status" hidden><span id="limit-text"></span><button id="limit-token" class="primary">Add a token</button></div>
     <div class="bar">
       <button data-filter="all" aria-pressed="true">All</button>
@@ -255,7 +266,7 @@
   </main>
 
   <footer>
-    <span>Live state comes from each site's <span class="mono">version.json</span>. Tokens stay in this browser and go only to their own host.</span>
+    <span>Live state comes from each site's <span class="mono">version.json</span>. GitHub calls go through this board's server, which holds the token; any other host's token stays in this browser.</span>
     <span class="mono">__VERSION__</span>
   </footer>
 </div>

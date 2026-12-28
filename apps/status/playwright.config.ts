@@ -8,6 +8,7 @@ const live = process.env.SITE_URL;
 const port = Number(process.env.PORT ?? 8010);
 export default defineConfig({
   testDir: "e2e",
+  testMatch: "*.spec.ts",
   timeout: 30_000,
   retries: live ? 2 : 0,
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",

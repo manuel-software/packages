@@ -41,6 +41,10 @@ export interface WidgetInstance<C extends WidgetConfig = WidgetConfig> {
   type: string;
   title?: string;
   config: C;
+  /** The widget template this widget follows, if any. */
+  templateId?: string;
+  /** Take the template's new settings whenever it changes. */
+  autoApply?: boolean;
 }
 
 export const BOARD_SCHEMA_VERSION = 1;
@@ -50,8 +54,10 @@ export interface Board {
   schemaVersion: number;
   id: string;
   name: string;
-  /** The template the board started from, so it can be reset. */
+  /** The template the board started from, so it can be reset or synced. */
   templateId?: string;
+  /** Take the template's new arrangement whenever it changes. */
+  autoApply?: boolean;
   widgets: Record<string, WidgetInstance>;
   /** One layout per breakpoint name. A missing breakpoint is derived from a wider one. */
   layouts: Record<string, Layout>;

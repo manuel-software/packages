@@ -4,10 +4,11 @@ Customisable screens made of widgets: users pick a template, drag and resize wid
 
 - **Grid maths**: move, resize, compact, find a free spot, derive phone layouts from desktop ones.
 - **Widget registry**: each kind of widget declares its default size, limits and settings.
-- **Templates**: starting arrangements as plain JSON; users can save their own board as one.
+- **Templates**: board templates (whole arrangements) and widget templates (saved settings for one kind of widget). Boards and widgets stay linked to theirs: sync, unlink, or follow every change automatically.
 - **Boards**: everything a user customised, versioned, ready to store as JSON.
 - **Storage you can swap**: `localStorage`, memory, or your own server through a tiny REST contract, with a matching server handler.
-- **A store with autosave** and conflict handling when two tabs or devices edit the same board.
+- **A store with autosave**, live updates from other tabs, and conflict handling when two tabs or devices edit the same board.
+- **Offscreen widgets**: which widgets are on screen, so heavy ones can stop rendering and streaming while scrolled away.
 
 Drawing the grid is left to a grid component you already like. The layout items use the field names most of them share (`i`, `x`, `y`, `w`, `h`), so they plug straight into [grid-layout-plus](https://grid-layout-plus.netlify.app/) (Vue), react-grid-layout and similar.
 
@@ -121,9 +122,45 @@ const handle = createBoardHandler({ basePath: "/api", storage: (request) => myDa
 
 The handler checks every board it receives, but who may read or write which board is your app's job: check the user before calling it.
 
+## Templates that stay linked
+
+```ts
+// Save a widget's settings as a template; the widget is linked to it.
+const { board, template } = makeWidgetTemplate(current, widgetId, { name: "Fast chart" });
+await widgetTemplates.put(template);
+
+// Another widget takes the template and follows its changes from now on.
+let next = applyWidgetTemplate(board, registry, otherId, template, { autoApply: true });
+
+// Later the template changes: every widget that follows it gets the new settings.
+next = cascadeWidgetTemplate(next, registry, { ...template, config: newConfig }).board;
+```
+
+`syncWidget` pulls a template's settings on demand, `unlinkWidget` keeps the settings and drops the link, `copyWidgetConfig` copies from another widget, and `linkedWidgets` counts users before a template is deleted (`forgetWidgetTemplate` unlinks them). Boards work the same way with `makeBoardTemplate`, `linkBoard`, `syncBoard` and `copyBoard`. `isNameAvailable` checks names case-insensitively. A widget type can opt out with `supportsTemplates: false`.
+
+Templates are stored in a `Collection` (four methods, last write wins): `memoryCollection`, `localStorageCollection` or `httpCollection`, with `parseTemplate` and `parseWidgetTemplate` to check what comes back. On the server, `createCollectionHandler` answers the same routes, and `chainHandlers` puts boards and templates behind one handler:
+
+```ts
+import { chainHandlers, createBoardHandler, createCollectionHandler, parseWidgetTemplate } from "@manuel-software/widget-layouts/server";
+
+const handle = chainHandlers(
+  createBoardHandler({ basePath: "/api", storage }),
+  createCollectionHandler({ basePath: "/api", path: "widget-templates", collection, parse: parseWidgetTemplate }),
+);
+```
+
+## Offscreen widgets
+
+```ts
+const onScreen = visibleItems(layout, { scrollTop: el.scrollTop, height: el.clientHeight }, { rowHeight: 40, gap: 10 });
+// Render (and subscribe to data for) only widgets whose id is in onScreen; show a placeholder for the rest.
+```
+
 ## Saving and conflicts
 
 Each save sends the revision the board was loaded at. If another tab or device saved in between, the save fails with `ConflictError` and the store's status turns to `conflict`, holding both versions (`board` and `theirs`). Edits keep working locally; nothing is saved until `store.resolveConflict("mine" | "theirs")`.
+
+When the storage can watch (memory, and `localStorage` through the browser's `storage` event), the store also follows saves from other tabs as they happen: with nothing unsaved it simply shows them, with unsaved edits it becomes the same conflict. A server adapter can add `watch` with server-sent events or a WebSocket; pass `live: false` to turn it off.
 
 ## Changing widgets later
 

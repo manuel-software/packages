@@ -11,6 +11,17 @@ export interface BoardStorage {
   load(id: string): Promise<Board | null>;
   save(board: Board): Promise<Board>;
   remove(id: string): Promise<void>;
+  /**
+   * Optional: hear about saves made elsewhere (another tab, another device). The listener gets
+   * the board as now stored, or null when it was removed. Returns a function that stops watching.
+   */
+  watch?(id: string, listener: (board: Board | null) => void): () => void;
+}
+
+/** Something that sends `storage` events: `window` in a browser. */
+export interface StorageEventSource {
+  addEventListener(type: "storage", listener: (event: { key: string | null; newValue: string | null }) => void): void;
+  removeEventListener(type: "storage", listener: (event: { key: string | null; newValue: string | null }) => void): void;
 }
 
 export class ConflictError extends Error {
@@ -47,6 +58,8 @@ export interface LocalStorageOptions extends ParseOptions {
   store?: StringStore;
   /** Key prefix, so several apps can share one origin. Defaults to `widget-layouts`. */
   prefix?: string;
+  /** Where other tabs' changes arrive. Defaults to `window` when there is one. */
+  events?: StorageEventSource;
 }
 
 /** Boards in the browser, one key per board. Unreadable entries are skipped in `list`. */
@@ -95,12 +108,30 @@ export function localStorageAdapter(options: LocalStorageOptions = {}): BoardSto
     async remove(id) {
       store().removeItem(prefix + id);
     },
+    watch(id, listener) {
+      const source = options.events ?? (globalThis as { window?: StorageEventSource }).window;
+      if (!source) return () => {};
+      const onStorage = (event: { key: string | null; newValue: string | null }) => {
+        if (event.key !== prefix + id) return;
+        try {
+          listener(event.newValue === null ? null : parseBoard(JSON.parse(event.newValue), options));
+        } catch {
+          // Ignore a write nobody can read.
+        }
+      };
+      source.addEventListener("storage", onStorage);
+      return () => source.removeEventListener("storage", onStorage);
+    },
   };
 }
 
 /** Boards in memory: tests, demos, server-side rendering. Copies in and out, like real storage. */
 export function memoryStorage(initial: Board[] = []): BoardStorage {
   const boards = new Map(initial.map((board) => [board.id, structuredClone(board)]));
+  const watchers = new Map<string, Set<(board: Board | null) => void>>();
+  const tell = (id: string, board: Board | null) => {
+    for (const listener of watchers.get(id) ?? []) listener(board && structuredClone(board));
+  };
   return {
     async list() {
       return [...boards.values()].map(summarise).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
@@ -112,10 +143,18 @@ export function memoryStorage(initial: Board[] = []): BoardStorage {
     async save(board) {
       const saved = nextRevision(boards.get(board.id) ?? null, structuredClone(board));
       boards.set(board.id, saved);
+      tell(board.id, saved);
       return structuredClone(saved);
     },
     async remove(id) {
       boards.delete(id);
+      tell(id, null);
+    },
+    watch(id, listener) {
+      const set = watchers.get(id) ?? new Set();
+      set.add(listener);
+      watchers.set(id, set);
+      return () => set.delete(listener);
     },
   };
 }

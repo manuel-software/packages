@@ -52,6 +52,8 @@ function parseWidget(id: string, value: unknown): WidgetInstance {
     type: value.type,
     config: (value.config as Record<string, unknown> | undefined) ?? {},
     ...(typeof value.title === "string" ? { title: value.title } : {}),
+    ...(typeof value.templateId === "string" ? { templateId: value.templateId } : {}),
+    ...(value.autoApply === true ? { autoApply: true } : {}),
   };
 }
 
@@ -94,6 +96,7 @@ export function parseBoard(input: unknown, options: ParseOptions = {}): Board {
     id: raw.id,
     name: raw.name,
     ...(typeof raw.templateId === "string" ? { templateId: raw.templateId } : {}),
+    ...(raw.autoApply === true ? { autoApply: true } : {}),
     widgets,
     layouts,
     revision: isInt(raw.revision) ? raw.revision : 0,

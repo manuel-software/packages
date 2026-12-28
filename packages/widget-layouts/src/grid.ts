@@ -123,3 +123,40 @@ export function isValidLayout(layout: Layout, cols: number): boolean {
   }
   return layout.every((a) => layout.every((b) => !collides(a, b)));
 }
+
+export interface GridMetrics {
+  /** Height of one grid row, in pixels. */
+  rowHeight: number;
+  /** Vertical gap between rows, in pixels. Defaults to 0. */
+  gap?: number;
+  /** Space above the first row, in pixels. Defaults to 0. */
+  top?: number;
+}
+
+/** Where an item sits vertically, in pixels from the top of the grid. */
+export function itemSpan(item: LayoutItem, metrics: GridMetrics): { top: number; bottom: number } {
+  const gap = metrics.gap ?? 0;
+  const top = (metrics.top ?? 0) + item.y * (metrics.rowHeight + gap);
+  return { top, bottom: top + item.h * metrics.rowHeight + Math.max(0, item.h - 1) * gap };
+}
+
+/**
+ * Ids of the items inside the visible part of a scrolling grid, plus `overscan` pixels above and
+ * below so widgets are ready just before they scroll in. Mount (or subscribe to data for) only
+ * these, and a long screen of heavy widgets costs no more than what fits on it.
+ */
+export function visibleItems(
+  layout: Layout,
+  viewport: { scrollTop: number; height: number },
+  metrics: GridMetrics,
+  overscan = 200,
+): Set<string> {
+  const from = viewport.scrollTop - overscan;
+  const to = viewport.scrollTop + viewport.height + overscan;
+  const ids = new Set<string>();
+  for (const item of layout) {
+    const span = itemSpan(item, metrics);
+    if (span.bottom > from && span.top < to) ids.add(item.i);
+  }
+  return ids;
+}

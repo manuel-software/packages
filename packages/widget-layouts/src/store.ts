@@ -32,6 +32,8 @@ export interface BoardStoreOptions extends BoardOptions {
   registry: WidgetRegistry;
   /** Wait this long after the last change before saving. 0 saves on every change. Defaults to 500 ms. */
   autosaveMs?: number;
+  /** Follow saves made elsewhere when the storage can watch. Defaults to true. */
+  live?: boolean;
 }
 
 export interface BoardStore {
@@ -66,6 +68,23 @@ export function createBoardStore(options: BoardStoreOptions): BoardStore {
   let timer: ReturnType<typeof setTimeout> | undefined;
   let saving: Promise<void> | undefined;
   let dirty = false;
+  let unwatch: (() => void) | undefined;
+  /** The revision our own save in flight will get, so its echo is not taken for someone else's. */
+  let ownRevision: number | undefined;
+
+  /** Another tab or device saved: take it if we have nothing unsaved, else it is a conflict. */
+  const onRemote = (remote: Board | null) => {
+    const local = state.board;
+    if (!local || !remote || remote.id !== local.id || remote.revision <= local.revision) return;
+    if (remote.revision === ownRevision) return;
+    if (dirty || state.status === "saving") set({ status: "conflict", theirs: remote });
+    else set({ board: remote, status: "saved" });
+  };
+
+  const watch = (id: string) => {
+    unwatch?.();
+    unwatch = options.live === false ? undefined : storage.watch?.(id, onRemote);
+  };
 
   const set = (next: Partial<BoardState>) => {
     state = { ...state, ...next };
@@ -94,6 +113,7 @@ export function createBoardStore(options: BoardStoreOptions): BoardStore {
     const board = current();
     dirty = false;
     set({ status: "saving" });
+    ownRevision = board.revision + 1;
     try {
       const saved = await storage.save(board);
       // Keep edits made while the request was out; take the new revision.
@@ -120,6 +140,7 @@ export function createBoardStore(options: BoardStoreOptions): BoardStore {
       try {
         const board = await storage.load(id);
         set({ board, status: board ? "saved" : "idle" });
+        if (board) watch(board.id);
         return board;
       } catch (error) {
         set({ status: "error", error });
@@ -130,6 +151,7 @@ export function createBoardStore(options: BoardStoreOptions): BoardStore {
       if (timer) clearTimeout(timer);
       dirty = true;
       set({ board, status: "dirty", error: undefined, theirs: undefined });
+      watch(board.id);
     },
     createFromTemplate(template, meta = {}) {
       const board = boardFromTemplate(template, registry, { ...options, ...meta });
@@ -171,6 +193,7 @@ export function createBoardStore(options: BoardStoreOptions): BoardStore {
     },
     dispose() {
       if (timer) clearTimeout(timer);
+      unwatch?.();
       listeners.clear();
     },
   };

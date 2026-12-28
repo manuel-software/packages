@@ -9,6 +9,7 @@ Nygard format, one folder per topic, numbered from 0001 inside each topic.
 | 2026-12-22 | [Publish to public npm with trusted publishing](repo/0003-public-npm.md) | Accepted |
 | 2026-12-24 | [Copy-in templates live beside the packages](repo/0004-copy-templates-beside-packages.md) | Accepted |
 | 2026-12-28 | [Shared Docker images live in docker/](repo/0005-shared-docker-images.md) | Accepted |
+| 2026-12-28 | [Private apps live in `apps/`, beside the packages](repo/0006-private-apps-in-apps.md) | Accepted |
 | 2026-12-20 | [Tokens generated from the design system, tokens only](tokens/0001-generated-from-design-system.md) | Accepted |
 | 2026-12-20 | [A separate type scale and tokens for slides](tokens/0002-slide-scale-and-dark-slides.md) | Accepted |
 | 2026-12-20 | [A minimal line-icon set for explainers, not the site](design/0001-minimal-line-icons.md) | Accepted |

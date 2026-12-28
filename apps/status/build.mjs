@@ -54,7 +54,7 @@ updates.sort((a, b) => b.date.localeCompare(a.date));
 
 const git = (...a) => {
   try {
-    return execFileSync("git", a, { encoding: "utf8" }).trim();
+    return execFileSync("git", a, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
   } catch {
     return "";
   }

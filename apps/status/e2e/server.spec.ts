@@ -43,6 +43,9 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
+// The proxy mock answers through page.evaluate; stop it cleanly when a test ends mid-refresh.
+test.afterEach(async ({ page }) => page.unrouteAll({ behavior: "ignoreErrors" }));
+
 test("repos come from the server, with no token in the browser", async ({ page }) => {
   await page.goto("./");
   await expect(page.locator("html")).toHaveAttribute("data-mode", "server");

@@ -1,0 +1,21 @@
+{
+  "name": "@manuel-software/grid-dungeon",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Seeded grid dungeon generator: rooms, doors, exit, spawns, BFS paths and line of sight.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/manuel-software/packages.git",
+    "directory": "packages/grid-dungeon"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": ["src", "README.md", "LICENSE"],
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  }
+}

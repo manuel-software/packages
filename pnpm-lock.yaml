@@ -43,6 +43,10 @@ importers:
         specifier: ^2.6.0
         version: 2.9.1
 
+  packages/canvas-capture-share: {}
+
+  packages/grid-dungeon: {}
+
   packages/tokens: {}
 
 packages:

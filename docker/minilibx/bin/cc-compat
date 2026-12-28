@@ -1,0 +1,8 @@
+#!/bin/sh
+# gcc with the flags older C projects need on a modern toolchain, so they build
+# unmodified: `make CC=cc-compat`. It keeps the project's own -Wall -Wextra -Werror.
+#   -std=gnu17                         GCC 15 defaults to C23, where MiniLibX's
+#                                      `int (*f)()` hook types mean "no args"
+#   -Wno-incompatible-pointer-types    hooks taking t_app * instead of void *
+#   -Wno-unused-result                 write() return ignored, fortified libc
+exec gcc -std=gnu17 -Wno-incompatible-pointer-types -Wno-unused-result "$@"

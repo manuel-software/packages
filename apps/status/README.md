@@ -6,7 +6,7 @@ with their review state, check dots, age, comments and author. Works with GitHub
 Forgejo or Gitea, hosted or self-hosted.
 
 It will live at `status.manuel.software`, behind a login. The plan (move here, discovery, server
-side tokens, hosting, visitors) is in [ADR repo/0005](../../docs/adr/repo/0005-private-apps-in-apps.md)
+side tokens, hosting, visitors) is in [ADR repo/0006](../../docs/adr/repo/0006-private-apps-in-apps.md)
 and the steps below.
 
 ## Data

@@ -18,7 +18,7 @@ import {
   type StringStore,
 } from "../src/index.js";
 import { chainHandlers, createBoardHandler, createCollectionHandler } from "../src/server.js";
-import { counterIds, fixedNow, registry, trading } from "./fixtures.js";
+import { counterIds, fixedNow, registry, report } from "./fixtures.js";
 
 class MapStore implements StringStore {
   map = new Map<string, string>();
@@ -39,19 +39,19 @@ class MapStore implements StringStore {
   }
 }
 
-const board = () => boardFromTemplate(trading, registry(), { newId: counterIds(), now: fixedNow, id: "desk" });
+const board = () => boardFromTemplate(report, registry(), { newId: counterIds(), now: fixedNow, id: "home" });
 
 function contract(name: string, make: () => BoardStorage) {
   describe(`${name} storage`, () => {
     it("saves, lists, loads and removes", async () => {
       const storage = make();
-      expect(await storage.load("desk")).toBeNull();
+      expect(await storage.load("home")).toBeNull();
       const saved = await storage.save(board());
       expect(saved.revision).toBe(1);
-      expect(await storage.list()).toEqual([{ id: "desk", name: "Trading", revision: 1, updatedAt: "2026-12-28T12:00:00.000Z" }]);
-      expect(await storage.load("desk")).toEqual(saved);
-      await storage.remove("desk");
-      expect(await storage.load("desk")).toBeNull();
+      expect(await storage.list()).toEqual([{ id: "home", name: "Monthly report", revision: 1, updatedAt: "2026-12-28T12:00:00.000Z" }]);
+      expect(await storage.load("home")).toEqual(saved);
+      await storage.remove("home");
+      expect(await storage.load("home")).toBeNull();
       expect(await storage.list()).toEqual([]);
     });
 
@@ -69,7 +69,7 @@ function contract(name: string, make: () => BoardStorage) {
       const storage = make();
       const saved = await storage.save(board());
       saved.name = "changed";
-      expect((await storage.load("desk"))!.name).toBe("Trading");
+      expect((await storage.load("home"))!.name).toBe("Monthly report");
     });
   });
 }
@@ -88,7 +88,7 @@ describe("localStorage adapter", () => {
     store.setItem("other:board:x", "{}");
     const storage = localStorageAdapter({ store });
     await storage.save(board());
-    expect((await storage.list()).map((entry) => entry.id)).toEqual(["desk"]);
+    expect((await storage.list()).map((entry) => entry.id)).toEqual(["home"]);
   });
 });
 
@@ -116,11 +116,11 @@ describe("board handler", () => {
   const put = (id: string, body: string) => handler(new Request(`https://x.test/boards/${id}`, { method: "PUT", body }));
 
   it("rejects bad bodies, mismatched ids and big boards", async () => {
-    expect((await put("desk", "nope")).status).toBe(400);
-    expect((await put("desk", JSON.stringify({ schemaVersion: 1 }))).status).toBe(400);
+    expect((await put("home", "nope")).status).toBe(400);
+    expect((await put("home", JSON.stringify({ schemaVersion: 1 }))).status).toBe(400);
     expect((await put("other", JSON.stringify(board()))).status).toBe(400);
-    expect((await put("desk", JSON.stringify({ ...board(), name: "x".repeat(5000) }))).status).toBe(413);
-    expect((await put("desk", JSON.stringify(board()))).status).toBe(200);
+    expect((await put("home", JSON.stringify({ ...board(), name: "x".repeat(5000) }))).status).toBe(413);
+    expect((await put("home", JSON.stringify(board()))).status).toBe(200);
   });
 
   it("answers 404 and 405 outside the routes", async () => {
@@ -142,22 +142,22 @@ describe("parseBoard", () => {
 
   it("fills in new defaults for old settings", () => {
     const raw = JSON.parse(JSON.stringify(board()));
-    raw.widgets.id1.config = { symbol: "SOL-USD" };
-    expect(parseBoard(raw, { registry: registry() }).widgets.id1!.config).toEqual({ symbol: "SOL-USD", interval: "1m" });
+    raw.widgets.id1.config = { metric: "orders" };
+    expect(parseBoard(raw, { registry: registry() }).widgets.id1!.config).toEqual({ metric: "orders", period: "month" });
   });
 
   it("runs migrations and refuses newer versions", () => {
     const { schemaVersion: _v, ...rest } = board();
     const old = { ...rest, schemaVersion: 0, title: rest.name, name: undefined };
     const migrated = parseBoard(old, { migrations: { 0: ({ title, ...b }) => ({ ...b, name: title }) } });
-    expect(migrated.name).toBe("Trading");
+    expect(migrated.name).toBe("Monthly report");
     expect(() => parseBoard({ ...board(), schemaVersion: 99 })).toThrow(BoardFormatError);
     expect(() => parseBoard({ ...board(), layouts: { lg: [{ i: "id1", x: "0" }] } })).toThrow(/whole-number x/);
   });
 });
 
 describe("collections", () => {
-  const widgetTemplate: WidgetTemplate = { id: "t1", type: "chart", name: "Fast", config: { interval: "1s" }, updatedAt: "2026-12-28T12:00:00.000Z" };
+  const widgetTemplate: WidgetTemplate = { id: "t1", type: "chart", name: "Daily", config: { period: "day" }, updatedAt: "2026-12-28T12:00:00.000Z" };
 
   async function roundTrip(collection: Collection<WidgetTemplate>) {
     expect(await collection.get("t1")).toBeNull();
@@ -185,7 +185,7 @@ describe("collections", () => {
     const put = (body: unknown) => handler(new Request("https://x.test/templates/a", { method: "PUT", body: JSON.stringify(body) }));
     expect((await put({ id: "a", name: "A", widgets: [], layouts: { lg: [{ key: "k", x: "1" }] } })).status).toBe(400);
     expect((await put({ id: "a", name: "A", widgets: [{ key: "k", type: "chart" }], layouts: { lg: [{ key: "k", x: 0, y: 0, w: 2, h: 2 }] } })).status).toBe(200);
-    expect(parseTemplate(trading)).toEqual(trading);
+    expect(parseTemplate(report)).toEqual(report);
   });
 });
 
@@ -196,12 +196,12 @@ describe("watching localStorage", () => {
     const events = { addEventListener: (_: "storage", l: Listener) => listeners.add(l), removeEventListener: (_: "storage", l: Listener) => listeners.delete(l) };
     const storage = localStorageAdapter({ store: new MapStore(), events });
     const seen: (string | null)[] = [];
-    const stop = storage.watch!("desk", (board) => seen.push(board?.name ?? null));
+    const stop = storage.watch!("home", (board) => seen.push(board?.name ?? null));
     const send = (key: string, value: string | null) => listeners.forEach((l) => l({ key, newValue: value }));
-    send("widget-layouts:board:desk", JSON.stringify({ ...board(), name: "Other tab" }));
+    send("widget-layouts:board:home", JSON.stringify({ ...board(), name: "Other tab" }));
     send("widget-layouts:board:else", JSON.stringify(board()));
-    send("widget-layouts:board:desk", "{broken");
-    send("widget-layouts:board:desk", null);
+    send("widget-layouts:board:home", "{broken");
+    send("widget-layouts:board:home", null);
     stop();
     expect(listeners.size).toBe(0);
     expect(seen).toEqual(["Other tab", null]);

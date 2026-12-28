@@ -1,6 +1,6 @@
 # @manuel-software/widget-layouts
 
-Customisable screens made of widgets: users pick a template, drag and resize widgets, change their settings, and find it all the way they left it. This package is the model behind that, with no dependencies and no framework:
+Customisable screens made of widgets, such as a report builder, a CMS home screen or a team dashboard: users pick a template, drag and resize widgets, change their settings, and find it all the way they left it. This package is the model behind that, with no dependencies and no framework:
 
 - **Grid maths**: move, resize, compact, find a free spot, derive phone layouts from desktop ones.
 - **Widget registry**: each kind of widget declares its default size, limits and settings.
@@ -18,7 +18,7 @@ Drawing the grid is left to a grid component you already like. The layout items 
 npm install @manuel-software/widget-layouts
 ```
 
-## In 30 lines
+## Quick start
 
 ```ts
 import {
@@ -34,23 +34,34 @@ import {
 const registry = createRegistry([
   defineWidget({
     type: "chart",
-    title: "Price chart",
+    title: "Chart",
     defaultSize: { w: 6, h: 4 },
     minSize: { w: 3, h: 2 },
-    defaults: { symbol: "BTC-USD", interval: "1m" },
+    defaults: { metric: "revenue", period: "month" },
   }),
-  defineWidget({ type: "notes", title: "Notes", defaultSize: { w: 4, h: 2 }, defaults: { text: "" } }),
+  defineWidget({ type: "kpi", title: "Key number", defaultSize: { w: 3, h: 2 }, defaults: { metric: "signups" } }),
+  defineWidget({ type: "notes", title: "Notes", defaultSize: { w: 4, h: 2 }, defaults: { text: "" }, limit: 2 }),
 ]);
 
-const starter: Template = {
-  id: "starter",
-  name: "Starter",
-  widgets: [{ key: "chart", type: "chart" }, { key: "notes", type: "notes" }],
-  layouts: { lg: [{ key: "chart", x: 0, y: 0, w: 8, h: 6 }, { key: "notes", x: 8, y: 0, w: 4, h: 3 }] },
+const monthlyReport: Template = {
+  id: "monthly-report",
+  name: "Monthly report",
+  widgets: [
+    { key: "revenue", type: "chart" },
+    { key: "signups", type: "kpi" },
+    { key: "notes", type: "notes", title: "Highlights" },
+  ],
+  layouts: {
+    lg: [
+      { key: "revenue", x: 0, y: 0, w: 8, h: 6 },
+      { key: "signups", x: 8, y: 0, w: 4, h: 2 },
+      { key: "notes", x: 8, y: 2, w: 4, h: 4 },
+    ],
+  },
 };
 
 const store = createBoardStore({ storage: localStorageAdapter(), registry });
-(await store.load("home")) ?? store.createFromTemplate(starter, { id: "home" });
+(await store.load("home")) ?? store.createFromTemplate(monthlyReport, { id: "home" });
 
 const breakpoint = breakpointFor(window.innerWidth);
 const layout = layoutFor(store.getState().board!, breakpoint); // hand this to your grid
@@ -126,7 +137,7 @@ The handler checks every board it receives, but who may read or write which boar
 
 ```ts
 // Save a widget's settings as a template; the widget is linked to it.
-const { board, template } = makeWidgetTemplate(current, widgetId, { name: "Fast chart" });
+const { board, template } = makeWidgetTemplate(current, widgetId, { name: "Revenue chart" });
 await widgetTemplates.put(template);
 
 // Another widget takes the template and follows its changes from now on.

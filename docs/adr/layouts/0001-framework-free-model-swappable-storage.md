@@ -6,7 +6,7 @@ Accepted, 2026-12-28. Linear MAN-74.
 
 ## Context
 
-Customisable screens (pick a template, drag and resize widgets, change their settings, keep it all between visits) come back in trading screens, dashboards and internal tools. Each time the same pieces get rebuilt: grid maths, a list of widget kinds, starting templates, saving per user, and a way to change widgets without breaking saved screens. The drawing part already has good libraries (grid-layout-plus for Vue, react-grid-layout and others), and projects use different frameworks.
+Customisable screens (pick a template, drag and resize widgets, change their settings, keep it all between visits) come back in report builders, dashboards, CMS home screens and internal tools. Each time the same pieces get rebuilt: grid maths, a list of widget kinds, starting templates, saving per user, and a way to change widgets without breaking saved screens. The drawing part already has good libraries (grid-layout-plus for Vue, react-grid-layout and others), and projects use different frameworks.
 
 This package is written from scratch from general knowledge and public documentation of those grid libraries.
 

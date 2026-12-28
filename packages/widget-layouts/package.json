@@ -1,6 +1,6 @@
 {
   "name": "@manuel-software/widget-layouts",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Customisable widget layouts: a grid model, a widget registry, templates and swappable storage (localStorage, memory or your own server). No dependencies, no framework.",
   "license": "MIT",
   "type": "module",
@@ -21,6 +21,7 @@
   "files": [
     "dist",
     "README.md",
+    "CHANGELOG.md",
     "LICENSE"
   ],
   "main": "./dist/index.js",

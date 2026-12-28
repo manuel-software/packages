@@ -50,6 +50,8 @@ importers:
 
   packages/grid-dungeon: {}
 
+  packages/capture: {}
+
   packages/tokens: {}
 
   packages/widget-layouts: {}

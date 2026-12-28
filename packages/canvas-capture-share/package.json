@@ -1,0 +1,21 @@
+{
+  "name": "@manuel-software/canvas-capture-share",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Sharp snapshots, video recording and sharing for a canvas demo, with no dependencies.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/manuel-software/packages.git",
+    "directory": "packages/canvas-capture-share"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": ["src", "README.md", "LICENSE"],
+  "scripts": {
+    "test": "vitest run --passWithNoTests",
+    "typecheck": "tsc -p tsconfig.json"
+  }
+}

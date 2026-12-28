@@ -28,6 +28,8 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # Chromium for the apps' Playwright tests (apps/*).
+      - run: pnpm --filter @manuel-software/status exec playwright install --with-deps chromium
       - run: pnpm run check
 
   # Consumers keep their own tools: every package must install with npm, pnpm and Bun.

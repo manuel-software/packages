@@ -1,0 +1,40 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "extends": [
+    "//"
+  ],
+  "tasks": {
+    "build": {
+      "inputs": [
+        "src/**",
+        "public/**",
+        "build.mjs",
+        "index.template.html",
+        "$TURBO_DEFAULT$"
+      ],
+      "env": [
+        "SITES",
+        "UPDATES",
+        "SITE_URL",
+        "OWNER"
+      ],
+      "outputs": [
+        "dist/**"
+      ]
+    },
+    "test": {
+      "inputs": [
+        "$TURBO_DEFAULT$"
+      ],
+      "outputs": [],
+      "passThroughEnv": [
+        "PW_CHROMIUM",
+        "SITE_URL",
+        "EXPECT_SHA",
+        "CI",
+        "PORT",
+        "PLAYWRIGHT_BROWSERS_PATH"
+      ]
+    }
+  }
+}

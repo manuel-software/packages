@@ -6,10 +6,17 @@ Shared packages for manuel.software projects, published to npm under the `@manue
 | --- | --- |
 | [`@manuel-software/tokens`](packages/tokens) | Design tokens: colours, type, spacing, radius, slides, charts, logos, icons |
 | [`@manuel-software/capture`](packages/capture) | Camera for web apps: take a photo or record a short clip |
+| [`@manuel-software/canvas-capture-share`](packages/canvas-capture-share) | Snapshot, record and share a canvas demo. Source only, not on npm yet: projects copy `src/index.ts`. |
+| [`@manuel-software/grid-dungeon`](packages/grid-dungeon) | Seeded grid dungeon: rooms, doors, spawns, BFS paths, line of sight. Source only, not on npm yet. |
+| [`@manuel-software/widget-layouts`](packages/widget-layouts) | Customisable widget screens: grid maths, widget registry, templates, autosave, storage in the browser or on any server |
 
 | Template | What |
 | --- | --- |
 | [`templates/docs-site`](templates/docs-site) | Docs site for a project repo: Fumadocs, the design system, link previews, Playwright checks, Pages workflow. Copied in, not installed. |
+
+| Image | What |
+| --- | --- |
+| [`docker/minilibx`](docker/minilibx) | `ghcr.io/manuel-software/minilibx`: builds, tests and screenshots MiniLibX programs headless |
 
 ## Work on it
 

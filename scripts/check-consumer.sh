@@ -19,3 +19,4 @@ test -f node_modules/@manuel-software/tokens/dist/tokens.css
 test -f node_modules/@manuel-software/tokens/logos/wordmark-light.svg
 node -e 'import("@manuel-software/capture").then((c) => { if (typeof c.capture !== "function" || c.cameraSupport().live) process.exit(1); console.log("ok capture"); })'
 test -f node_modules/@manuel-software/capture/dist/index.d.ts
+node -e 'Promise.all([import("@manuel-software/widget-layouts"), import("@manuel-software/widget-layouts/server")]).then(([w, s]) => { const l = w.compact([{ i: "a", x: 0, y: 4, w: 2, h: 2 }], 12); if (l[0].y !== 0 || typeof s.createBoardHandler !== "function") process.exit(1); console.log("ok widget-layouts", process.argv[1]); })' "$tool"

@@ -1,0 +1,11 @@
+# Test fixture: the sites the board shows in tests. Real sites come from
+# discovery and the private sites.yaml (docs/adr/apps/0001); none are kept here.
+sites:
+  - { repo: manuel-software/raycaster, name: Raycaster, demo: https://raycaster.manuel.software/demo/, docs: https://raycaster.manuel.software/ }
+  - { repo: manuel-software/fractals, demo: https://fractals.manuel.software/demo/, docs: https://fractals.manuel.software/ }
+  - { repo: manuel-software/unix-shell, demo: https://unix-shell.manuel.software/demo/, docs: https://unix-shell.manuel.software/ }
+  - { repo: manuel-software/c-stdlib, demo: https://c-stdlib.manuel.software/demo/, docs: https://c-stdlib.manuel.software/ }
+  - { repo: manuel-software/stack-sort, demo: https://stack-sort.manuel.software/demo/, docs: https://stack-sort.manuel.software/ }
+  - { repo: manuel-software/printf, docs: https://printf.manuel.software/ }
+  - { repo: manuel-software/signals, demo: https://signals.manuel.software/demo/, docs: https://signals.manuel.software/ }
+  - { repo: manuel-software/status, docs: https://status.manuel.software/ }

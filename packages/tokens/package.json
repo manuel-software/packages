@@ -1,7 +1,7 @@
 {
   "name": "@manuel-software/tokens",
-  "version": "0.1.1",
-  "description": "Design tokens for the manuel.software look: colours, type, spacing, radius, slide and chart tokens, logos and line icons.",
+  "version": "0.2.0",
+  "description": "Design tokens for the manuel.software look: colours (with status colours), code colours, a categorical palette, type, spacing, radius, slide and chart tokens, a demo-page stylesheet, logos and line icons.",
   "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "repository": {
@@ -36,6 +36,7 @@
     },
     "./tokens.css": "./dist/tokens.css",
     "./tailwind.css": "./dist/tailwind.css",
+    "./demo.css": "./dist/demo.css",
     "./tailwind-preset": {
       "types": "./dist/tailwind-preset.d.cts",
       "default": "./dist/tailwind-preset.cjs"

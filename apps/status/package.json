@@ -1,0 +1,24 @@
+{
+  "name": "@manuel-software/status",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Status board for every manuel.software site: live version, CI, deploys and open pull requests.",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "serve": "node build.mjs && node serve.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node build.mjs --fixtures && vitest run && playwright test"
+  },
+  "dependencies": {
+    "@manuel-software/tokens": "workspace:*",
+    "yaml": "^2.6.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@types/node": "^22.20.8",
+    "esbuild": "^0.25.0",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}

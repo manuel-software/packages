@@ -52,6 +52,8 @@ importers:
 
   packages/tokens: {}
 
+  packages/widget-layouts: {}
+
 packages:
 
   '@esbuild/aix-ppc64@0.25.12':

@@ -1,0 +1,32 @@
+# Test fixture for the Updates tab. Real entries come from a private file (UPDATES=...).
+updates:
+  - id: 2026-12-19-library
+    date: 2026-12-19T22:00:00Z
+    repos: [manuel-software/c-stdlib]
+    kind: library
+    title: One C standard library for every C project
+    summary: The C projects share one library with tests against the system libc.
+    shipped: [c-stdlib 2.0 with 80 functions]
+    proposed: [Publish the library docs, A WebAssembly playground]
+    learnings: [Vendor the library with a lock file]
+    prs: ["c-stdlib#6", "raycaster#29 (open)"]
+  - id: 2026-12-18-raycaster
+    date: 2026-12-18T21:00:00Z
+    repos: [manuel-software/raycaster]
+    kind: extend
+    title: The raycaster runs in the browser
+    summary: A web demo of the raycaster with touch controls.
+    shipped: [Web demo, Touch joystick]
+    proposed: [A leaderboard]
+    learnings: []
+    prs: ["raycaster#27"]
+  - id: 2026-12-17-shell
+    date: 2026-12-17T20:00:00Z
+    repos: [manuel-software/unix-shell]
+    kind: standard
+    title: The shell gets a docs site
+    summary: Docs and a web terminal for the shell.
+    shipped: [Docs site]
+    proposed: []
+    learnings: [Compare every test with bash]
+    prs: ["unix-shell#51"]

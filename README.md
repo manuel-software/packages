@@ -12,6 +12,10 @@ Shared packages for manuel.software projects, published to npm under the `@manue
 | --- | --- |
 | [`templates/docs-site`](templates/docs-site) | Docs site for a project repo: Fumadocs, the design system, link previews, Playwright checks, Pages workflow. Copied in, not installed. |
 
+| Image | What |
+| --- | --- |
+| [`docker/minilibx`](docker/minilibx) | `ghcr.io/manuel-software/minilibx`: builds, tests and screenshots MiniLibX programs headless |
+
 ## Work on it
 
 Needs Node 22.18+ and pnpm (version in `package.json` `packageManager`; `corepack enable` picks it up).

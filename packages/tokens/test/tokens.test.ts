@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
-import { chart, color, icons, radius, slide, spacing, tokens } from "../dist/index.js";
+import { chart, color, icons, palette, radius, slide, spacing, syntax, text, tokens } from "../dist/index.js";
 import preset from "../dist/tailwind-preset.cjs";
 
 const root = join(import.meta.dirname, "..");
@@ -54,6 +54,56 @@ describe("colours", () => {
       }
     });
   }
+});
+
+describe("design review additions (design/0002)", () => {
+  for (const theme of themes) {
+    const c = color[theme];
+    it(`${theme}: status colours read as text and their tints keep text readable`, () => {
+      for (const s of ["success", "warning", "info", "destructive"] as const) {
+        expect(contrast(c[s], c.background)).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(c[s], c[`${s}-soft`])).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(c.foreground, c[`${s}-soft`])).toBeGreaterThanOrEqual(7);
+      }
+      expect(c.info).toBe(c.accent);
+    });
+
+    it(`${theme}: code colours reach 4.5:1 on the page and on the highlight`, () => {
+      for (const [name, value] of Object.entries(syntax[theme])) {
+        if (name === "highlight") continue;
+        expect(contrast(value, c.background), name).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(value, syntax[theme].highlight), name).toBeGreaterThanOrEqual(4.5);
+      }
+    });
+
+    it(`${theme}: six categorical colours, accent first, each 3:1 on the page`, () => {
+      expect(palette[theme]).toHaveLength(6);
+      expect(palette[theme][0]).toBe(c.accent);
+      for (const p of palette[theme]) expect(contrast(p, c.background)).toBeGreaterThanOrEqual(3);
+      expect(new Set(palette[theme]).size).toBe(6);
+    });
+  }
+
+  it("adds a pill radius and three small text sizes", () => {
+    expect(radius["radius-full"]).toBe("9999px");
+    expect(text).toEqual({ "text-meta": "12px", "text-ui": "13px", "text-body": "15px" });
+  });
+
+  it("demo.css follows the system dark mode and keeps the demos' short names", () => {
+    const css = file("dist/demo.css");
+    expect(css).toContain("@media (prefers-color-scheme: dark)");
+    expect(css).toContain(`--destructive: ${color.dark.destructive};`);
+    for (const alias of ["--bg", "--fg", "--muted-fg", "--err", "--ok", "--sans", "--mono"]) expect(css).toContain(`${alias}: var(`);
+    expect(css).toContain("--palette-6:");
+    expect(css).toContain("header {");
+  });
+
+  it("tokens.css stays class-based for the site", () => {
+    const css = file("dist/tokens.css");
+    expect(css).not.toContain("prefers-color-scheme");
+    expect(css).toContain(`--success: ${color.light.success};`);
+    expect(css).toContain(`--syntax-keyword: ${syntax.light.keyword};`);
+  });
 });
 
 describe("scale", () => {

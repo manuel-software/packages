@@ -1,0 +1,35 @@
+{
+  "$description": "Tokens added by the design review of 2026-12-28 (Linear MAN-138, ADR design/0002). Not in the design system artifact yet; move them there with the slide tokens.",
+  "status": {
+    "light": {
+      "success": "#176b33", "success-soft": "#e3efe5",
+      "warning": "#8a5a00", "warning-soft": "#f3ead6",
+      "info": "{accent}", "info-soft": "#e2e6f6",
+      "destructive-soft": "#f6e3e0"
+    },
+    "dark": {
+      "success": "#6fd38f", "success-soft": "#0f2216",
+      "warning": "#f2b84b", "warning-soft": "#261c0b",
+      "info": "{accent}", "info-soft": "#121833",
+      "destructive-soft": "#2a1311"
+    }
+  },
+  "syntax": {
+    "light": {
+      "keyword": "#1d3fd8", "string": "#176b33", "number": "#8a5a00", "comment": "#696970",
+      "function": "#0a0a0b", "type": "#7d3aa0", "punctuation": "#55555e", "variable": "#0a0a0b",
+      "inserted": "#176b33", "deleted": "#b42318", "highlight": "#eaecf5"
+    },
+    "dark": {
+      "keyword": "#7b93ff", "string": "#6fd38f", "number": "#f2b84b", "comment": "#85858d",
+      "function": "#f2f2f0", "type": "#d29cf0", "punctuation": "#a1a1a8", "variable": "#f2f2f0",
+      "inserted": "#6fd38f", "deleted": "#f97066", "highlight": "#121833"
+    }
+  },
+  "palette": {
+    "light": ["#1d3fd8", "#176b33", "#a35a00", "#b42318", "#7d3aa0", "#0b7285"],
+    "dark": ["#7b93ff", "#6fd38f", "#f2b84b", "#f97066", "#d29cf0", "#5cc8d6"]
+  },
+  "radius": { "radius-full": "9999px" },
+  "text": { "text-meta": "12px", "text-ui": "13px", "text-body": "15px" }
+}

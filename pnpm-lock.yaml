@@ -27,6 +27,8 @@ importers:
 
   packages/tokens: {}
 
+  packages/widget-layouts: {}
+
 packages:
 
   '@jridgewell/resolve-uri@3.1.3':

@@ -11,4 +11,5 @@ Nygard format, one folder per topic, numbered from 0001 inside each topic.
 | 2026-12-28 | [Shared Docker images live in docker/](repo/0005-shared-docker-images.md) | Accepted |
 | 2026-12-20 | [Tokens generated from the design system, tokens only](tokens/0001-generated-from-design-system.md) | Accepted |
 | 2026-12-20 | [A separate type scale and tokens for slides](tokens/0002-slide-scale-and-dark-slides.md) | Accepted |
+| 2026-12-28 | [Widget layouts as a framework-free model with swappable storage](layouts/0001-framework-free-model-swappable-storage.md) | Accepted |
 | 2026-12-20 | [A minimal line-icon set for explainers, not the site](design/0001-minimal-line-icons.md) | Accepted |

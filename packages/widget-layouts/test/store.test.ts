@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { boardFromTemplate, createBoardStore, memoryStorage, type BoardState } from "../src/index.js";
-import { counterIds, fixedNow, registry, trading } from "./fixtures.js";
+import { counterIds, fixedNow, registry, report } from "./fixtures.js";
 
 const setup = (live = true) => {
   const storage = memoryStorage();
@@ -21,7 +21,7 @@ describe("board store", () => {
   it("autosaves once after a burst of changes", async () => {
     const { storage, store, states } = setup();
     const save = vi.spyOn(storage, "save");
-    store.createFromTemplate(trading, { id: "desk" });
+    store.createFromTemplate(report, { id: "home" });
     store.rename("A");
     store.rename("B");
     store.addWidget({ type: "notes", id: "n" });
@@ -29,24 +29,24 @@ describe("board store", () => {
     expect(save).toHaveBeenCalledTimes(1);
     expect(store.getState()).toMatchObject({ status: "saved", board: { name: "B", revision: 1 } });
     expect(states.at(-1)).toBe("saved");
-    expect((await storage.load("desk"))!.widgets.n).toBeDefined();
+    expect((await storage.load("home"))!.widgets.n).toBeDefined();
   });
 
   it("loads a stored board and keeps saving on top of it", async () => {
     const { storage, store } = setup();
-    await storage.save(boardFromTemplate(trading, registry(), { id: "desk", newId: counterIds() }));
+    await storage.save(boardFromTemplate(report, registry(), { id: "home", newId: counterIds() }));
     expect(await store.load("missing")).toBeNull();
-    await store.load("desk");
+    await store.load("home");
     store.removeWidget("id1");
     await store.flush();
-    expect((await storage.load("desk"))!.revision).toBe(2);
+    expect((await storage.load("home"))!.revision).toBe(2);
   });
 
   it("stops on a conflict until the user picks a side", async () => {
     const { storage, store } = setup(false);
-    store.createFromTemplate(trading, { id: "desk" });
+    store.createFromTemplate(report, { id: "home" });
     await store.flush();
-    const other = (await storage.load("desk"))!;
+    const other = (await storage.load("home"))!;
     await storage.save({ ...other, name: "From another tab" });
 
     store.rename("Mine");
@@ -59,14 +59,14 @@ describe("board store", () => {
 
     await store.resolveConflict("mine");
     expect(store.getState()).toMatchObject({ status: "saved", board: { name: "Mine again", revision: 3 } });
-    expect((await storage.load("desk"))!.name).toBe("Mine again");
+    expect((await storage.load("home"))!.name).toBe("Mine again");
   });
 
   it("can take the other side of a conflict", async () => {
     const { storage, store } = setup(false);
-    store.createFromTemplate(trading, { id: "desk" });
+    store.createFromTemplate(report, { id: "home" });
     await store.flush();
-    await storage.save({ ...(await storage.load("desk"))!, name: "Theirs" });
+    await storage.save({ ...(await storage.load("home"))!, name: "Theirs" });
     store.rename("Mine");
     await store.flush();
     await store.resolveConflict("theirs");
@@ -76,7 +76,7 @@ describe("board store", () => {
   it("reports storage errors and retries on the next change", async () => {
     const { storage, store } = setup();
     const save = vi.spyOn(storage, "save").mockRejectedValueOnce(new Error("offline"));
-    store.createFromTemplate(trading, { id: "desk" });
+    store.createFromTemplate(report, { id: "home" });
     await store.flush();
     expect(store.getState().status).toBe("error");
     store.rename("Again");
@@ -87,7 +87,7 @@ describe("board store", () => {
 
   it("keeps edits made while a save is in flight", async () => {
     const { store } = setup();
-    store.createFromTemplate(trading, { id: "desk" });
+    store.createFromTemplate(report, { id: "home" });
     const pending = store.flush();
     store.rename("During");
     await pending;
@@ -98,27 +98,27 @@ describe("board store", () => {
 
   it("follows saves from another tab when nothing is unsaved", async () => {
     const { storage, store } = setup();
-    store.createFromTemplate(trading, { id: "desk" });
+    store.createFromTemplate(report, { id: "home" });
     await store.flush();
     expect(store.getState().status).toBe("saved");
-    await storage.save({ ...(await storage.load("desk"))!, name: "Other tab" });
+    await storage.save({ ...(await storage.load("home"))!, name: "Other tab" });
     expect(store.getState()).toMatchObject({ status: "saved", board: { name: "Other tab", revision: 2 } });
   });
 
   it("turns a save from another tab into a conflict while edits wait", async () => {
     const { storage, store } = setup();
-    store.createFromTemplate(trading, { id: "desk" });
+    store.createFromTemplate(report, { id: "home" });
     await store.flush();
     store.rename("Mine");
-    await storage.save({ ...(await storage.load("desk"))!, name: "Other tab" });
+    await storage.save({ ...(await storage.load("home"))!, name: "Other tab" });
     expect(store.getState()).toMatchObject({ status: "conflict", board: { name: "Mine" }, theirs: { name: "Other tab" } });
     await store.resolveConflict("mine");
-    expect((await storage.load("desk"))!).toMatchObject({ name: "Mine", revision: 3 });
+    expect((await storage.load("home"))!).toMatchObject({ name: "Mine", revision: 3 });
   });
 
   it("does not mistake its own saves for someone else's", async () => {
     const { store } = setup();
-    store.createFromTemplate(trading, { id: "desk" });
+    store.createFromTemplate(report, { id: "home" });
     await store.flush();
     store.rename("Again");
     await store.flush();

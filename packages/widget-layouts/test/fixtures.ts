@@ -11,12 +11,12 @@ export const registry = () =>
   createRegistry([
     defineWidget({
       type: "chart",
-      title: "Price chart",
+      title: "Chart",
       defaultSize: { w: 6, h: 4 },
       minSize: { w: 3, h: 2 },
-      defaults: { symbol: "BTC-USD", interval: "1m" },
+      defaults: { metric: "revenue", period: "month" },
       parse: (config) => {
-        if (typeof config.symbol !== "string" || !config.symbol) throw new Error("symbol is required");
+        if (typeof config.metric !== "string" || !config.metric) throw new Error("metric is required");
         return config;
       },
     }),
@@ -29,12 +29,12 @@ export const registry = () =>
     }),
   ]);
 
-export const trading: Template = {
-  id: "trading",
-  name: "Trading",
+export const report: Template = {
+  id: "monthly-report",
+  name: "Monthly report",
   widgets: [
     { key: "main", type: "chart" },
-    { key: "side", type: "chart", config: { symbol: "ETH-USD" } },
+    { key: "side", type: "chart", config: { metric: "signups" } },
     { key: "memo", type: "notes", title: "Plan" },
   ],
   layouts: {

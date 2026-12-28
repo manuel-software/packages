@@ -1,5 +1,5 @@
-// Generates dist/ from src/design-system.json (the design system's tokens.json, unchanged)
-// and src/slides.json. Never edit dist/ by hand: change the sources and run `pnpm run build`.
+// Generates dist/ from src/design-system.json (the design system's tokens.json, unchanged),
+// src/slides.json and src/additions.json. Never edit dist/ by hand: change the sources and run `pnpm run build`.
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -13,6 +13,7 @@ type Style = { name: string; fontSize: string; lineHeight?: number | string; fon
 
 const ds = read("src/design-system.json");
 const slides = read("src/slides.json");
+const additions = read("src/additions.json");
 const header = "/* @manuel-software/tokens: generated from the manuel.software design system. Do not edit. */\n";
 
 // Colours: resolve "{alias}" values, keep the design system's (shadcn) names.
@@ -28,11 +29,25 @@ function resolve(theme: Theme): Record<string, string> {
   return out;
 }
 
-const color = { light: resolve("light"), dark: resolve("dark") };
+const base = { light: resolve("light"), dark: resolve("dark") };
+// Status colours and their soft tints (additions.json) join the colour set; "{name}" aliases a design system colour.
+const withStatus = (theme: Theme) => ({
+  ...base[theme],
+  ...Object.fromEntries(
+    Object.entries(additions.status[theme] as Record<string, string>).map(([k, v]) => {
+      const alias = /^\{(.+)\}$/.exec(v);
+      return [k, alias ? base[theme][alias[1]] : v];
+    }),
+  ),
+});
+const color = { light: withStatus("light"), dark: withStatus("dark") };
+const syntax = additions.syntax as Record<Theme, Record<string, string>>;
+const palette = additions.palette as Record<Theme, string[]>;
+const text = additions.text as Record<string, string>;
 const tokenList = (family: { tokens: { name: string; value: string }[] }) =>
   Object.fromEntries(family.tokens.map((t) => [t.name, t.value]));
 const spacing = tokenList(ds.spacing);
-const radius = tokenList(ds.radius);
+const radius = { ...tokenList(ds.radius), ...(additions.radius as Record<string, string>) };
 const font = {
   sans: ds.type.families.sans as string,
   mono: ds.type.families.mono as string,
@@ -57,24 +72,49 @@ const slide = {
   cover: slides.cover,
 };
 
-const tokens = { color, chart, font, type, spacing, radius, slide };
+const tokens = { color, chart, syntax, palette, font, type, text, spacing, radius, slide };
 
 // tokens.css: plain CSS variables, the same names the site uses.
 const vars = (entries: Record<string, string>, indent = "  ") =>
   Object.entries(entries).map(([k, v]) => `${indent}--${k}: ${v};`).join("\n");
-const tokensCss =
+const prefixed = (prefix: string, entries: Record<string, string> | string[]) =>
+  Object.fromEntries(Object.entries(entries).map(([k, v]) => [`${prefix}-${Array.isArray(entries) ? Number(k) + 1 : k}`, v]));
+const themeVars = (theme: Theme, indent = "  ") =>
+  [color[theme], prefixed("chart", chart[theme]), prefixed("syntax", syntax[theme]), prefixed("palette", palette[theme])]
+    .map((e) => vars(e, indent))
+    .join("\n");
+const scaleVars =
+  `  --radius: ${radius["radius-md"]};\n  --radius-sm: ${radius["radius-sm"]};\n  --radius-full: ${radius["radius-full"]};\n` +
+  `${vars(spacing)}\n${vars(text)}\n  --ms-font-sans: ${font.sans};\n  --ms-font-mono: ${font.mono};`;
+const tokensCss = header + `:root {\n${themeVars("light")}\n${scaleVars}\n}\n\n.dark {\n${themeVars("dark")}\n}\n`;
+
+// demo.css: everything a demo page needs on its own (no Tailwind): the variables, dark mode from the
+// system setting (or .dark / .light on <html>), the short names the demos used, and the shared page chrome.
+const demoAliases =
+  `  --bg: var(--background);\n  --fg: var(--foreground);\n  --muted-fg: var(--muted-foreground);\n` +
+  `  --err: var(--destructive);\n  --ok: var(--success);\n  --sans: var(--ms-font-sans);\n  --mono: var(--ms-font-mono);`;
+const demoCss =
   header +
-  `:root {\n${vars(color.light)}\n${vars(Object.fromEntries(Object.entries(chart.light).map(([k, v]) => [`chart-${k}`, v])))}\n` +
-  `  --radius: ${radius["radius-md"]};\n${vars(spacing)}\n  --ms-font-sans: ${font.sans};\n  --ms-font-mono: ${font.mono};\n}\n\n` +
-  `.dark {\n${vars(color.dark)}\n${vars(Object.fromEntries(Object.entries(chart.dark).map(([k, v]) => [`chart-${k}`, v])))}\n}\n`;
+  `/* Demo pages: link this file before the page's own styles. Fonts: font.googleFontsUrl. */\n` +
+  `:root {\n  color-scheme: light dark;\n${themeVars("light")}\n${scaleVars}\n${demoAliases}\n}\n\n` +
+  `@media (prefers-color-scheme: dark) {\n  :root:not(.light) {\n${themeVars("dark", "    ")}\n  }\n}\n\n` +
+  `:root.dark {\n${themeVars("dark")}\n}\n\n` +
+  `:root.light {\n  color-scheme: light;\n}\n\n` +
+  readFileSync(join(root, "src/demo-chrome.css"), "utf8");
 
 // tailwind.css: Tailwind v4 theme. Import after tokens.css.
-const colorNames = [...Object.keys(color.light), ...Object.keys(chart.light).map((k) => `chart-${k}`)];
+const colorNames = [
+  ...Object.keys(color.light),
+  ...Object.keys(chart.light).map((k) => `chart-${k}`),
+  ...Object.keys(syntax.light).map((k) => `syntax-${k}`),
+  ...palette.light.map((_, i) => `palette-${i + 1}`),
+];
 const tailwindCss =
   header +
-  `@theme {\n  --font-sans: var(--ms-font-sans);\n  --font-mono: var(--ms-font-mono);\n}\n\n` +
+  `@theme {\n  --font-sans: var(--ms-font-sans);\n  --font-mono: var(--ms-font-mono);\n${vars(text)}\n}\n\n` +
   `@theme inline {\n${colorNames.map((n) => `  --color-${n}: var(--${n});`).join("\n")}\n` +
-  `  --radius-sm: ${radius["radius-sm"]};\n${["md", "lg", "xl", "2xl", "3xl", "4xl"].map((s) => `  --radius-${s}: var(--radius);`).join("\n")}\n}\n`;
+  `  --radius-sm: ${radius["radius-sm"]};\n${["md", "lg", "xl", "2xl", "3xl", "4xl"].map((s) => `  --radius-${s}: var(--radius);`).join("\n")}\n` +
+  `}\n`;
 
 // tailwind-preset.cjs: Tailwind v3 preset with the same names.
 const preset = {
@@ -83,7 +123,8 @@ const preset = {
     extend: {
       colors: Object.fromEntries(colorNames.map((n) => [n, `var(--${n})`])),
       fontFamily: { sans: ["var(--ms-font-sans)"], mono: ["var(--ms-font-mono)"] },
-      borderRadius: { sm: radius["radius-sm"], DEFAULT: "var(--radius)", md: "var(--radius)", lg: "var(--radius)" },
+      borderRadius: { sm: radius["radius-sm"], DEFAULT: "var(--radius)", md: "var(--radius)", lg: "var(--radius)", full: radius["radius-full"] },
+      fontSize: Object.fromEntries(Object.entries(text).map(([k, v]) => [k.replace("text-", ""), v])),
       spacing: Object.fromEntries(Object.entries(spacing).map(([k, v]) => [k.replace("space-", "ms-"), v])),
     },
   },
@@ -115,6 +156,7 @@ const dts = Object.entries({ ...tokens, icons })
 writeFileSync(join(dist, "index.js"), `${header}${js}\n\nexport const tokens = { ${Object.keys(tokens).join(", ")} };\n`);
 writeFileSync(join(dist, "index.d.ts"), `${header}${dts}\n\nexport declare const tokens: { ${Object.keys(tokens).map((k) => `readonly ${k}: typeof ${k}`).join("; ")} };\n`);
 writeFileSync(join(dist, "tokens.css"), tokensCss);
+writeFileSync(join(dist, "demo.css"), demoCss);
 writeFileSync(join(dist, "tailwind.css"), tailwindCss);
 writeFileSync(join(dist, "tokens.json"), json(tokens) + "\n");
 writeFileSync(join(dist, "tailwind-preset.cjs"), `${header}module.exports = ${json(preset)};\n`);

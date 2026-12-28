@@ -19,6 +19,8 @@ CSS variables (shadcn names: `--background`, `--foreground`, `--accent`, ...). P
 @import "@manuel-software/tokens/tailwind.css"; /* Tailwind v4: bg-background, text-accent, rounded-md, font-mono */
 ```
 
+Demo pages without a build step for CSS: `@manuel-software/tokens/demo.css` has the same variables, follows the system dark mode (or `.dark` / `.light` on `<html>`), keeps the short names older demos used (`--bg`, `--fg`, `--muted-fg`, `--err`, `--ok`, `--sans`, `--mono`) and styles the shared header, buttons and footer. Inline it or link it before the page's own styles.
+
 Tailwind v3:
 
 ```js
@@ -29,7 +31,7 @@ module.exports = { presets: [require("@manuel-software/tokens/tailwind-preset")]
 TypeScript:
 
 ```ts
-import { color, chart, font, type, spacing, radius, slide, icons } from "@manuel-software/tokens";
+import { color, chart, syntax, palette, font, type, text, spacing, radius, slide, icons } from "@manuel-software/tokens";
 
 color.light.accent; // "#1d3fd8"
 slide.type.display.fontSize; // 120
@@ -62,3 +64,13 @@ Rules:
 ## Charts
 
 `chart.<theme>`: `series-1` (accent), `series-2` (ink), `series-3` (grey), `rest` for everything else, `grid`, `label`. Also CSS variables `--chart-*` and Tailwind colours `chart-*`.
+
+## Status, code and categorical colours
+
+- `success`, `warning`, `info` (= accent) and `destructive`, each with a `-soft` tint for message backgrounds. Tints only behind status messages.
+- `syntax.<theme>`: keyword, string, number, comment, function, type, punctuation, variable, inserted, deleted, highlight. Use one theme for every code block.
+- `palette.<theme>`: six categorical colours, accent first, for per-user colours and charts with more than three series.
+
+## Small sizes
+
+`text-meta` 12px, `text-ui` 13px, `text-body` 15px; `radius-full` for pills.

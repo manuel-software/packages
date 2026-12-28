@@ -1,6 +1,6 @@
 {
   "name": "@manuel-software/tokens",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Design tokens for the manuel.software look: colours (with status colours), code colours, a categorical palette, type, spacing, radius, slide and chart tokens, a demo-page stylesheet, logos and line icons.",
   "license": "SEE LICENSE IN LICENSE",
   "type": "module",

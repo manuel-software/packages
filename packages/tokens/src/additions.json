@@ -16,14 +16,14 @@
   },
   "syntax": {
     "light": {
-      "keyword": "#1d3fd8", "string": "#176b33", "number": "#8a5a00", "comment": "#696970",
-      "function": "#0a0a0b", "type": "#7d3aa0", "punctuation": "#55555e", "variable": "#0a0a0b",
-      "inserted": "#176b33", "deleted": "#b42318", "highlight": "#eaecf5"
+      "keyword": "#cf222e", "string": "#0a3069", "number": "#0550ae", "comment": "#59636e",
+      "function": "#7744d6", "type": "#953800", "punctuation": "#1f2328", "variable": "#1f2328",
+      "inserted": "#116329", "deleted": "#82071e", "highlight": "#eaecf5"
     },
     "dark": {
-      "keyword": "#7b93ff", "string": "#6fd38f", "number": "#f2b84b", "comment": "#85858d",
-      "function": "#f2f2f0", "type": "#d29cf0", "punctuation": "#a1a1a8", "variable": "#f2f2f0",
-      "inserted": "#6fd38f", "deleted": "#f97066", "highlight": "#121833"
+      "keyword": "#ff7b72", "string": "#a5d6ff", "number": "#79c0ff", "comment": "#8b949e",
+      "function": "#d2a8ff", "type": "#ffa657", "punctuation": "#e6edf3", "variable": "#e6edf3",
+      "inserted": "#aff5b4", "deleted": "#ffdcd7", "highlight": "#121833"
     }
   },
   "palette": {

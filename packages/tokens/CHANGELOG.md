@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- `syntax` colours now follow GitHub's code palette (light and dark), which Manuel preferred over the cobalt-based set. `function` is a shade darker than GitHub's so it keeps 4.5:1 on the line highlight. The line highlight and status tints are unchanged.
+
 ## 0.2.0
 
 - Status colours `success`, `warning`, `info` with `-soft` tints, plus `destructive-soft` (in `color`, `--*`, Tailwind `*`).

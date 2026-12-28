@@ -3,9 +3,15 @@ name: release
 # Tag <package>-v<version> on main (for example tokens-v0.1.1) to stage that package on npm.
 # The trusted publisher only allows `npm stage publish`: a maintainer then approves the
 # staged version with 2FA (`npm stage list <pkg>`, `npm stage approve <id>`, or on npmjs.com).
+# A failed release can be run again from main with "Run workflow" and the same tag name.
 on:
   push:
     tags: ["*-v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to stage, for example tokens-v0.2.0"
+        required: true
 
 permissions:
   contents: read
@@ -13,6 +19,7 @@ permissions:
 
 env:
   TURBO_TELEMETRY_DISABLED: 1
+  TAG: ${{ inputs.tag || github.ref_name }}
 
 jobs:
   publish:
@@ -27,10 +34,16 @@ jobs:
           registry-url: https://registry.npmjs.org
           cache: pnpm
       - run: npm install -g npm@11
-      - run: pnpm install --frozen-lockfile && pnpm run check
+      - run: pnpm install --frozen-lockfile
+      # Check only the package being released (and what it depends on): the whole-repo
+      # check, browser tests of the apps included, runs in ci.yml on every pull request.
+      - name: Check
+        run: |
+          pkg="${TAG%-v*}"
+          pnpm exec turbo run build typecheck test --filter="./packages/${pkg}..."
       - name: Stage
         run: |
-          tag="${GITHUB_REF_NAME}"
+          tag="${TAG}"
           pkg="${tag%-v*}"; version="${tag##*-v}"
           cd "packages/${pkg}"
           test "$(node -p 'require("./package.json").version')" = "${version}"

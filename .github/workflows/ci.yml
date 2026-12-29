@@ -33,6 +33,8 @@ jobs:
       - run: pnpm run check
       # The core package's demo page in Chromium (forms, checks, notices, pager).
       - run: pnpm --filter @manuel-software/core run e2e
+      # A board in Chromium: drag, resize, reload, switch boards, scroll.
+      - run: pnpm --filter @manuel-software/widget-layouts-react run e2e
 
   # Consumers keep their own tools: every package must install with npm, pnpm and Bun.
   consumers:

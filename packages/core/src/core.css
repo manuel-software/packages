@@ -1,0 +1,163 @@
+/*
+ * @manuel-software/core styles. Uses the @manuel-software/tokens variables when they are on
+ * the page, and falls back to the light theme's values when they are not.
+ * Everything is a class (ms-*) or an ARIA state, so it does not restyle a page by itself.
+ */
+
+/* Fields: a label around the input, a hint under it that turns red when the field is wrong. */
+.ms-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0 0 4px;
+}
+
+.ms-hint {
+  margin: 0 0 12px;
+  color: var(--muted-foreground, #55555e);
+  font-size: 14px;
+}
+
+.ms-hint.invalid {
+  color: var(--destructive, #b42318);
+}
+
+.ms-form [aria-invalid="true"] {
+  border-color: var(--destructive, #b42318);
+}
+
+.ms-form[aria-busy="true"] {
+  opacity: 0.7;
+}
+
+.ms-error-summary {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius, 6px);
+  background: var(--destructive-soft, #f6e3e0);
+  color: var(--destructive, #b42318);
+}
+
+/* Notices: stacked at the bottom, full width on a phone, a column on the right on wide screens. */
+.ms-notices {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  left: 12px;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+@media (min-width: 640px) {
+  .ms-notices {
+    left: auto;
+    width: 360px;
+  }
+}
+
+.ms-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border, #dcdcd6);
+  border-radius: var(--radius, 6px);
+  background: var(--info-soft, #e2e6f6);
+  color: var(--foreground, #0a0a0b);
+  pointer-events: auto;
+}
+
+.ms-notice > span {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ms-notice-success {
+  background: var(--success-soft, #e3efe5);
+}
+
+.ms-notice-warning {
+  background: var(--warning-soft, #f3ead6);
+}
+
+.ms-notice-error {
+  background: var(--destructive-soft, #f6e3e0);
+  color: var(--destructive, #b42318);
+}
+
+.ms-notice-close {
+  flex: 0 0 auto;
+  min-width: 32px;
+  min-height: 32px;
+  margin: -6px -6px -6px 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* Gallery: one column on a phone, then as many 260px columns as fit. Pictures are 4:3. */
+.ms-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ms-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--border, #dcdcd6);
+  border-radius: var(--radius, 6px);
+  background: var(--card, #f4f4f1);
+  color: var(--card-foreground, #0a0a0b);
+}
+
+.ms-card-photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: var(--muted, #ebebe6);
+}
+
+.ms-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+}
+
+.ms-card-body > * {
+  margin: 0;
+}
+
+/* The "Load more" link under a gallery. */
+.ms-pager {
+  display: block;
+  margin: 16px 0 0;
+  padding: 12px;
+  text-align: center;
+}
+
+.ms-pager[aria-busy="true"] {
+  opacity: 0.6;
+}
+
+.ms-pager[aria-disabled="true"] {
+  color: var(--muted-foreground, #55555e);
+  text-decoration: none;
+  pointer-events: none;
+}

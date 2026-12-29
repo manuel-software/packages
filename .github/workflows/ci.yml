@@ -31,6 +31,8 @@ jobs:
       # Chromium for the apps' Playwright tests (apps/*).
       - run: pnpm --filter @manuel-software/status exec playwright install --with-deps chromium
       - run: pnpm run check
+      # The core package's demo page in Chromium (forms, checks, notices, pager).
+      - run: pnpm --filter @manuel-software/core run e2e
 
   # Consumers keep their own tools: every package must install with npm, pnpm and Bun.
   consumers:

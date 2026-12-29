@@ -1,0 +1,56 @@
+{
+  "name": "@manuel-software/core",
+  "version": "0.1.0",
+  "description": "Small pieces every server-rendered web app needs: forms that post without a reload, field checks with hints, notices, a load-more gallery, and their styles. No framework, no dependencies.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/manuel-software/packages.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://github.com/manuel-software/packages/tree/main/packages/core#readme",
+  "keywords": [
+    "forms",
+    "validation",
+    "progressive-enhancement",
+    "infinite-scroll",
+    "toast"
+  ],
+  "sideEffects": [
+    "*.css"
+  ],
+  "files": [
+    "dist",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./core.css": "./dist/core.css",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && cp src/core.css dist/core.css",
+    "prepack": "tsc -p tsconfig.build.json && cp src/core.css dist/core.css",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json",
+    "e2e": "playwright test"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "happy-dom": "^21.0.4"
+  }
+}

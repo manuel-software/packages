@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>core demo</title>
+  <link rel="stylesheet" href="/tokens/demo.css">
+  <link rel="stylesheet" href="/dist/core.css">
+  <style>
+    main { max-width: 960px; margin: 0 auto; padding: 16px; }
+    h1, h2 { margin: 16px 0 8px; }
+    .account { max-width: 420px; }
+    .account input { font: inherit; padding: 8px 10px; border: 1px solid var(--input); border-radius: var(--radius); background: var(--background); color: var(--foreground); }
+    .like { display: flex; align-items: center; gap: 8px; }
+    .likes { color: var(--muted-foreground); font-size: 14px; }
+  </style>
+</head>
+<body>
+  <header><span class="mark"><b>@manuel-software</b><span class="path">/core</span></span></header>
+  <main>
+    <section class="account">
+      <h2>Sign up</h2>
+      <form class="ms-form" id="signup" method="post" action="/api/signup">
+        <label class="ms-field">Username <input name="username" autocomplete="username" aria-describedby="username-hint"></label>
+        <p class="ms-hint" id="username-hint">Up to 32 characters: letters, numbers and _ only.</p>
+        <label class="ms-field">Email <input name="email" autocomplete="email" aria-describedby="email-hint"></label>
+        <p class="ms-hint" id="email-hint">The confirmation link goes here.</p>
+        <label class="ms-field">Password <input name="password" type="password" autocomplete="new-password" aria-describedby="password-hint"></label>
+        <p class="ms-hint" id="password-hint">8 or more characters, including a letter and a number.</p>
+        <p><button type="submit">Sign up</button></p>
+      </form>
+    </section>
+    <h2>Gallery</h2>
+    <ul class="ms-gallery" id="gallery">
+<li class="ms-card" data-key="1">
+  <img class="ms-card-photo" src="p/1.svg" alt="Picture 1">
+  <div class="ms-card-body">
+    <p>by <b>walk_ada</b> · 1 days ago</p>
+    <form class="ms-form like" method="post" action="/api/like?id=1"><button type="submit">Like</button> <span class="likes">1 likes</span></form>
+  </div>
+</li>
+<li class="ms-card" data-key="2">
+  <img class="ms-card-photo" src="p/2.svg" alt="Picture 2">
+  <div class="ms-card-body">
+    <p>by <b>walk_ada</b> · 2 days ago</p>
+    <form class="ms-form like" method="post" action="/api/like?id=2"><button type="submit">Like</button> <span class="likes">2 likes</span></form>
+  </div>
+</li>
+    </ul>
+    <a class="ms-pager" id="more" href="gallery-2.html">Load more</a>
+  </main>
+  <script type="module">
+    import { bindChecks, email, enhanceForm, notify, pager, password, username } from "/dist/index.js";
+    const signup = document.getElementById("signup");
+    bindChecks(signup, { username: username(), email: email(), password: password() });
+    enhanceForm(signup, {
+      onReply: (r) => notify(`Check ${r.email} for the confirmation link.`, { tone: "success" }),
+      onError: (e) => notify(e.message, { tone: "error" }),
+    });
+    const likes = (root) => root.querySelectorAll("form.like").forEach((f) =>
+      enhanceForm(f, { onReply: (r) => (f.querySelector(".likes").textContent = `${r.likes} likes`), onError: (e) => notify(e.message, { tone: "error" }) }));
+    likes(document);
+    window.gallery = pager({ list: document.getElementById("gallery"), link: document.getElementById("more"), onAdd: (items) => items.forEach(likes) });
+    window.notify = notify;
+    document.body.dataset.ready = "true";
+  </script>
+</body>
+</html>

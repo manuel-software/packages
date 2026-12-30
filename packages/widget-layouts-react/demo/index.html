@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>widget-layouts-react demo</title>
+  <link rel="stylesheet" href="/tokens/demo.css">
+  <link rel="stylesheet" href="/demo/dist/main.css">
+  <style>
+    main { max-width: 1240px; margin: 0 auto; padding: 16px; }
+    .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .bar [aria-current=true] { border-color: var(--accent); color: var(--accent-text); }
+    .bar output { margin-left: auto; font: var(--text-meta) var(--ms-font-mono); color: var(--muted-foreground); }
+    .widget { height: 100%; display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+    .widget header { position: static; flex-wrap: nowrap; padding: 6px 10px; background: transparent; cursor: grab; }
+    .widget h2 { margin: 0; font-size: 14px; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .widget header button { padding: 2px 8px; }
+    .widget .body { flex: 1; min-height: 0; padding: 10px; }
+    .widget svg { width: 100%; height: 100%; display: block; fill: var(--accent); }
+    .widget textarea { width: 100%; height: 100%; resize: none; border: 0; background: transparent; color: inherit; font: inherit; }
+    .react-grid-item.react-grid-placeholder { background: var(--accent); }
+    .dark .react-resizable-handle { filter: invert(1); }
+  </style>
+</head>
+<body>
+  <header><span class="mark"><b>@manuel-software</b><span class="path">/widget-layouts-react</span></span></header>
+  <main id="app"></main>
+  <script src="/demo/dist/main.js"></script>
+</body>
+</html>

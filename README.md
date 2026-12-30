@@ -10,6 +10,7 @@ Shared packages for manuel.software projects, published to npm under the `@manue
 | [`@manuel-software/canvas-capture-share`](packages/canvas-capture-share) | Snapshot, record and share a canvas demo. Source only, not on npm yet: projects copy `src/index.ts`. |
 | [`@manuel-software/grid-dungeon`](packages/grid-dungeon) | Seeded grid dungeon: rooms, doors, spawns, BFS paths, line of sight. Source only, not on npm yet. |
 | [`@manuel-software/widget-layouts`](packages/widget-layouts) | Customisable widget screens: grid maths, widget registry, templates, autosave, storage in the browser or on any server |
+| [`@manuel-software/widget-layouts-react`](packages/widget-layouts-react) | React hooks for widget-layouts: open, draw and save a board, render only the widgets on screen |
 
 | Template | What |
 | --- | --- |

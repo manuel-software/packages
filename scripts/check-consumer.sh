@@ -22,3 +22,4 @@ test -f node_modules/@manuel-software/capture/dist/index.d.ts
 node -e 'import("@manuel-software/core").then((c) => { if (c.check({ u: "a.b" }, { u: c.username() }).u === undefined) process.exit(1); console.log("ok core", process.argv[1]); })' "$tool"
 test -f node_modules/@manuel-software/core/dist/core.css
 node -e 'Promise.all([import("@manuel-software/widget-layouts"), import("@manuel-software/widget-layouts/server")]).then(([w, s]) => { const l = w.compact([{ i: "a", x: 0, y: 4, w: 2, h: 2 }], 12); if (l[0].y !== 0 || typeof s.createBoardHandler !== "function") process.exit(1); console.log("ok widget-layouts", process.argv[1]); })' "$tool"
+node -e 'import("@manuel-software/widget-layouts-react").then((r) => { if (typeof r.useBoardLayout !== "function") process.exit(1); console.log("ok widget-layouts-react", process.argv[1]); })' "$tool"
